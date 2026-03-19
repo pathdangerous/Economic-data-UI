@@ -26,6 +26,11 @@ import History from "@/pages/app/History";
 import Feedback from "@/pages/app/Feedback";
 import Requests from "@/pages/app/Requests";
 import Settings from "@/pages/app/Settings";
+import EventFeed from "@/pages/app/events/EventFeed";
+import EventLibrary from "@/pages/app/events/EventLibrary";
+import EventDetail from "@/pages/app/events/EventDetail";
+import AgentMonitor from "@/pages/app/events/AgentMonitor";
+import EvidenceVault from "@/pages/app/events/EvidenceVault";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,6 +67,11 @@ function Router() {
       <Route path="/app/create/run/:id">{() => <ProtectedRoute component={RunDetail} />}</Route>
       <Route path="/app/create">{() => <ProtectedRoute component={CreateProduct} />}</Route>
       <Route path="/app/products/:id">{() => <ProtectedRoute component={ProductDetail} />}</Route>
+      <Route path="/app/events">{() => <ProtectedRoute component={EventFeed} />}</Route>
+      <Route path="/app/events/library">{() => <ProtectedRoute component={EventLibrary} />}</Route>
+      <Route path="/app/events/agent">{() => <ProtectedRoute component={AgentMonitor} />}</Route>
+      <Route path="/app/events/evidence">{() => <ProtectedRoute component={EvidenceVault} />}</Route>
+      <Route path="/app/events/:id">{() => <ProtectedRoute component={EventDetail} />}</Route>
       <Route path="/app/chat">{() => <ProtectedRoute component={Chat} />}</Route>
       <Route path="/app/dashboards">{() => <ProtectedRoute component={DashboardsHub} />}</Route>
       <Route path="/app/history">{() => <ProtectedRoute component={History} />}</Route>

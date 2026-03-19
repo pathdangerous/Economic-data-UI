@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Globe, TrendingUp, Users, Ship, Landmark, BarChart3, Loader2, Bell, Mail, Radio, CheckCircle, Search, ArrowLeft, FileOutput, Zap } from "lucide-react";
 import { MOCK_REGIONS, MOCK_INDICATORS, MOCK_SOURCES, CatalogTemplate, TrackedSubscription, RunRecord, makeChartData } from "@/lib/mockData";
+import { EVENT_TYPE_LABELS, EventType, EVENT_EVIDENCE_SOURCES, getEventsForRegion } from "@/lib/eventData";
 import { useScheduler } from "@/lib/scheduler";
 import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -73,6 +74,9 @@ export default function TemplatePicker() {
     onRelease: true,
     alertInApp: true,
     alertEmail: false,
+    eventAnalysisEnabled: false,
+    eventAutoDetect: true,
+    eventTypes: [] as EventType[],
   });
 
   const openWizard = (tpl: CatalogTemplate) => {
@@ -183,7 +187,7 @@ export default function TemplatePicker() {
     }
   };
 
-  const WIZARD_STEPS = ['Regions', 'Indicators', 'Date Range', 'Sources', 'Output Type', 'Review'];
+  const WIZARD_STEPS = ['Regions', 'Indicators', 'Date Range', 'Events', 'Sources', 'Output Type', 'Review'];
 
   return (
     <AppShell>
@@ -420,6 +424,58 @@ export default function TemplatePicker() {
 
                 {wizardStep === 3 && (
                   <div className="space-y-4">
+                    <Label className="text-sm font-semibold block">Event-based Analysis <span className="font-normal text-slate-400">(optional)</span></Label>
+                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
+                      <div>
+                        <p className="text-sm font-medium">Include Event Impact Summary</p>
+                        <p className="text-xs text-slate-400">Agent will analyze macro events for your data product</p>
+                      </div>
+                      <Switch
+                        checked={config.eventAnalysisEnabled}
+                        onCheckedChange={v => setConfig(c => ({ ...c, eventAnalysisEnabled: v }))}
+                      />
+                    </div>
+                    {config.eventAnalysisEnabled && (
+                      <div className="space-y-3 pt-2">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-400 uppercase mb-2">Event Types</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {(Object.keys(EVENT_TYPE_LABELS) as EventType[]).map(t => (
+                              <Badge
+                                key={t}
+                                variant={config.eventTypes.includes(t) ? 'default' : 'outline'}
+                                className={`text-xs px-2.5 py-1 cursor-pointer ${config.eventTypes.includes(t) ? 'bg-primary text-white' : 'hover:bg-slate-100'}`}
+                                onClick={() => setConfig(c => ({
+                                  ...c,
+                                  eventTypes: c.eventTypes.includes(t) ? c.eventTypes.filter(x => x !== t) : [...c.eventTypes, t]
+                                }))}
+                              >
+                                {EVENT_TYPE_LABELS[t]}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                          <div>
+                            <p className="text-sm font-medium">Auto-detect in date range</p>
+                            <p className="text-xs text-slate-400">Agent scans for events automatically</p>
+                          </div>
+                          <Switch checked={config.eventAutoDetect} onCheckedChange={v => setConfig(c => ({ ...c, eventAutoDetect: v }))} />
+                        </div>
+                        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                          <ul className="text-xs text-indigo-700 space-y-1 list-disc list-inside">
+                            <li>Top relevant events with predicted impacts</li>
+                            <li>Confidence scores and rationale</li>
+                            <li>Evidence links to source documents</li>
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {wizardStep === 4 && (
+                  <div className="space-y-4">
                     <Label className="text-sm font-semibold block">Source Preference</Label>
                     <div className="grid grid-cols-2 gap-3">
                       <button
@@ -457,7 +513,7 @@ export default function TemplatePicker() {
                   </div>
                 )}
 
-                {wizardStep === 4 && (
+                {wizardStep === 5 && (
                   <div className="space-y-4">
                     <Label className="text-sm font-semibold block">Output Type</Label>
                     <div className="grid grid-cols-2 gap-4">
@@ -517,7 +573,7 @@ export default function TemplatePicker() {
                   </div>
                 )}
 
-                {wizardStep === 5 && (
+                {wizardStep === 6 && (
                   <div className="space-y-4">
                     <Label className="text-sm font-semibold block">Review Configuration</Label>
                     <div className="space-y-3">
@@ -550,6 +606,13 @@ export default function TemplatePicker() {
                         <div className="flex items-center gap-2">
                           {config.outputType === 'subscribe' ? <Radio className="w-4 h-4 text-indigo-600" /> : <FileOutput className="w-4 h-4 text-violet-600" />}
                           <p className="text-sm font-semibold">{config.outputType === 'subscribe' ? 'Tracked Dashboard (auto-updates)' : 'One-off Export (static)'}</p>
+                        </div>
+                      </div>
+                      <div className={`p-4 rounded-xl border ${config.eventAnalysisEnabled ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'}`}>
+                        <p className="text-xs text-slate-400 uppercase font-semibold mb-1">Event Intelligence</p>
+                        <div className="flex items-center gap-2">
+                          <Zap className={`w-4 h-4 ${config.eventAnalysisEnabled ? 'text-amber-600' : 'text-slate-400'}`} />
+                          <p className="text-sm font-semibold">{config.eventAnalysisEnabled ? 'Enabled' : 'Disabled'}</p>
                         </div>
                       </div>
                     </div>

@@ -17,7 +17,8 @@ import {
   LogOut,
   ChevronLeft,
   Radio,
-  BookOpen
+  BookOpen,
+  Zap
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   { name: "My Products", href: "/app/products", icon: Database },
   { name: "Catalog", href: "/app/catalog", icon: BookOpen },
   { name: "Tracked Dashboards", href: "/app/subscriptions", icon: Radio },
+  { name: "Event Intelligence", href: "/app/events", icon: Zap },
   { name: "New Data Product", href: "/app/new", icon: PlusCircle, highlight: true },
   { name: "AI Chat", href: "/app/chat", icon: MessageSquare },
   { name: "History", href: "/app/history", icon: History },

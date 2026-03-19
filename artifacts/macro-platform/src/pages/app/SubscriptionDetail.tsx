@@ -1,4 +1,4 @@
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import { AppShell } from "@/components/layout/AppShell";
 import { useScheduler } from "@/lib/scheduler";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,13 +8,15 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
-  ResponsiveContainer, Legend
+  ResponsiveContainer, Legend, ReferenceLine
 } from "recharts";
 import {
-  RefreshCw, Download, Clock, CheckCircle, AlertTriangle, ArrowUpRight,
-  ArrowDownRight, Minus, Loader2, FileJson, FileSpreadsheet, Settings, Activity
+  RefreshCw, CheckCircle, AlertTriangle, ArrowUpRight,
+  ArrowDownRight, Minus, Loader2, FileJson, FileSpreadsheet, Settings, Activity,
+  Zap, FileText, Eye, EyeOff
 } from "lucide-react";
-import { MOCK_REGIONS, MOCK_SOURCES, MOCK_INDICATORS } from "@/lib/mockData";
+import { MOCK_REGIONS, MOCK_INDICATORS } from "@/lib/mockData";
+import { getTopEventsForProduct, getEvidenceForEvent, EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "@/lib/eventData";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
@@ -57,6 +59,8 @@ export default function SubscriptionDetail() {
   const toggleAutoRefresh = useScheduler(s => s.toggleAutoRefresh);
   const { toast } = useToast();
   const [checking, setChecking] = useState(false);
+  const [showEventMarkers, setShowEventMarkers] = useState(false);
+  const topEvents = sub ? getTopEventsForProduct(sub.regions, sub.indicatorIds, 3) : [];
 
   if (!sub) {
     return (
@@ -153,6 +157,13 @@ export default function SubscriptionDetail() {
           <Card className="lg:col-span-2 border-slate-200/60 shadow-sm">
             <CardHeader className="pb-2 flex flex-row items-center justify-between">
               <CardTitle className="text-sm font-semibold text-slate-500">Time Series</CardTitle>
+              <button
+                onClick={() => setShowEventMarkers(!showEventMarkers)}
+                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full transition-colors ${showEventMarkers ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+              >
+                {showEventMarkers ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                Event Markers
+              </button>
             </CardHeader>
             <CardContent>
               {sub.chartData.length === 0 ? (
@@ -167,6 +178,16 @@ export default function SubscriptionDetail() {
                     <YAxis tick={{ fontSize: 10 }} stroke="#94a3b8" />
                     <RechartsTooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
+                    {showEventMarkers && topEvents.map(evt => (
+                      <ReferenceLine
+                        key={evt.id}
+                        x={evt.startDate.substring(0, 7) + '-01'}
+                        stroke="#f59e0b"
+                        strokeDasharray="4 4"
+                        strokeWidth={1.5}
+                        label={{ value: evt.title.substring(0, 20), position: 'top', fontSize: 9, fill: '#92400e' }}
+                      />
+                    ))}
                     {sub.indicatorIds.map((ind, i) => {
                       const name = MOCK_INDICATORS.find(x => x.id === ind)?.name || ind;
                       return (
@@ -187,6 +208,55 @@ export default function SubscriptionDetail() {
             </CardContent>
           </Card>
         </div>
+
+        {topEvents.length > 0 && (
+          <Card className="border-amber-200/60 shadow-sm bg-amber-50/30">
+            <CardHeader className="pb-2 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-semibold text-amber-700 flex items-center gap-2">
+                <Zap className="w-4 h-4" /> Event Impact
+              </CardTitle>
+              <Link href="/app/events">
+                <Button variant="ghost" size="sm" className="text-amber-700 hover:text-amber-900 text-xs">
+                  View All Events →
+                </Button>
+              </Link>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-3">
+                {topEvents.map(evt => (
+                  <Link key={evt.id} href={`/app/events/${evt.id}`}>
+                    <div className="p-3 bg-white rounded-xl border border-amber-200/60 hover:border-amber-300 hover:shadow-sm transition-all cursor-pointer">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="outline" className={`text-[9px] ${EVENT_TYPE_COLORS[evt.type]}`}>
+                          {EVENT_TYPE_LABELS[evt.type]}
+                        </Badge>
+                        <span className="text-[10px] text-slate-400">{evt.startDate}</span>
+                      </div>
+                      <p className="text-sm font-medium text-slate-900 line-clamp-1">{evt.title}</p>
+                      <div className="flex gap-1 mt-2 flex-wrap">
+                        {evt.predictedImpacts.slice(0, 2).map(imp => {
+                          const DirIcon = imp.direction === 'up' ? ArrowUpRight : imp.direction === 'down' ? ArrowDownRight : Minus;
+                          return (
+                            <span key={imp.indicatorGroup} className={`inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.5 rounded ${
+                              imp.direction === 'up' ? 'bg-emerald-50 text-emerald-700' :
+                              imp.direction === 'down' ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-600'
+                            }`}>
+                              {imp.indicatorGroup} <DirIcon className="w-2.5 h-2.5" />
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center gap-1 mt-1.5">
+                        <FileText className="w-3 h-3 text-slate-400" />
+                        <span className="text-[10px] text-slate-400">{getEvidenceForEvent(evt.id).length} docs</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid lg:grid-cols-2 gap-6">
           <Card className="border-slate-200/60 shadow-sm">

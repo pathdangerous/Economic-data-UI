@@ -124,4 +124,14 @@ React + Vite UI prototype for a Macro-Economic Data Product Platform. All data i
   - `/app/requests` — Dataset requests
   - `/app/settings` — Account settings with KYC status, profile, API keys
 - Both template and custom flows support two output types: Subscribe (tracked dashboard) or One-off Export
-- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand + runs store), `src/components/layout/AppShell.tsx` (sidebar layout)
+- Event Intelligence feature:
+  - `/app/events` — Event Feed with filters (region, type, severity) and event cards
+  - `/app/events/library` — Searchable event library with table/grid toggle
+  - `/app/events/:id` — Event detail with 4 tabs (Overview, Evidence, Indicator Linkage, Predicted Impacts)
+  - `/app/events/agent` — Agent Monitor with status, logs, "Run Now"
+  - `/app/events/evidence` — Evidence Vault document list with detail drawer
+  - Mock data: `src/lib/eventData.ts` — 8 events, 10 evidence docs, agent status/logs, types (Event, EvidenceDocument, AgentStatus)
+  - Wizards (CustomBuilder + TemplatePicker) have 7 steps including "Events" step for event-based analysis config
+  - SubscriptionDetail: Event Impact card + chart event markers toggle (ReferenceLine)
+  - RunDetail: Event-based Impact Summary section with event cards + impact table
+- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand + runs store), `src/lib/eventData.ts` (event intelligence mock data), `src/components/layout/AppShell.tsx` (sidebar layout)

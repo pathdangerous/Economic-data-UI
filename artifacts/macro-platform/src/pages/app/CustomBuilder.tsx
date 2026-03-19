@@ -11,15 +11,17 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocation, Link } from "wouter";
-import { Loader2, CheckCircle2, Globe, Database, Calendar, Link as LinkIcon, FileOutput, Radio, ArrowLeft, Bell, Mail, Zap, Search } from "lucide-react";
+import { Loader2, CheckCircle2, Globe, Database, Calendar, Link as LinkIcon, FileOutput, Radio, ArrowLeft, Bell, Mail, Zap, Search, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { MOCK_REGIONS, MOCK_INDICATORS, MOCK_SOURCES, TrackedSubscription, RunRecord, makeChartData } from "@/lib/mockData";
 import { useScheduler } from "@/lib/scheduler";
+import { EVENT_TYPE_LABELS, EventType, EVENT_EVIDENCE_SOURCES, MOCK_EVENTS, getEventsForRegion } from "@/lib/eventData";
 
 const STEPS = [
   { id: 'region', title: 'Regions', icon: Globe },
   { id: 'indicators', title: 'Indicators', icon: Database },
   { id: 'time', title: 'Date Range', icon: Calendar },
+  { id: 'events', title: 'Events', icon: Zap },
   { id: 'sources', title: 'Sources', icon: LinkIcon },
   { id: 'output', title: 'Output Type', icon: FileOutput },
   { id: 'review', title: 'Review', icon: CheckCircle2 },
@@ -52,6 +54,11 @@ export default function CustomBuilder() {
     onRelease: true,
     alertInApp: true,
     alertEmail: false,
+    eventAnalysisEnabled: false,
+    eventTypes: [] as EventType[],
+    eventAutoDetect: true,
+    eventSources: [] as string[],
+    selectedEventIds: [] as string[],
   });
 
   const toggleArray = (key: 'regions' | 'indicators' | 'sources', id: string) => {
@@ -332,6 +339,110 @@ export default function CustomBuilder() {
 
                 {step === 3 && (
                   <div className="space-y-6">
+                    <h2 className="text-xl font-bold font-display">Event-based Analysis <span className="text-sm font-normal text-slate-400">(optional)</span></h2>
+                    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900">Include Event-based Impact Summary in my data product</p>
+                        <p className="text-xs text-slate-500 mt-0.5">Agent will analyze macro events and predict indicator impacts</p>
+                      </div>
+                      <Switch
+                        checked={selections.eventAnalysisEnabled}
+                        onCheckedChange={v => setSelections(s => ({ ...s, eventAnalysisEnabled: v }))}
+                      />
+                    </div>
+                    <AnimatePresence>
+                      {selections.eventAnalysisEnabled && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="overflow-hidden space-y-5"
+                        >
+                          <div>
+                            <Label className="text-xs font-semibold text-slate-400 uppercase mb-2 block">Event Types</Label>
+                            <div className="flex flex-wrap gap-2">
+                              {(Object.keys(EVENT_TYPE_LABELS) as EventType[]).map(t => (
+                                <Badge
+                                  key={t}
+                                  variant={selections.eventTypes.includes(t) ? 'default' : 'outline'}
+                                  className={`px-3 py-1.5 cursor-pointer transition-all text-sm ${selections.eventTypes.includes(t) ? 'bg-primary text-white' : 'hover:bg-slate-100 border-slate-200 text-slate-700'}`}
+                                  onClick={() => setSelections(s => ({
+                                    ...s,
+                                    eventTypes: s.eventTypes.includes(t) ? s.eventTypes.filter(x => x !== t) : [...s.eventTypes, t]
+                                  }))}
+                                >
+                                  {EVENT_TYPE_LABELS[t]}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <div>
+                              <p className="text-sm font-medium">Auto-detect events in my date range</p>
+                              <p className="text-xs text-slate-400">Agent scans for relevant events automatically</p>
+                            </div>
+                            <Switch
+                              checked={selections.eventAutoDetect}
+                              onCheckedChange={v => setSelections(s => ({ ...s, eventAutoDetect: v }))}
+                            />
+                          </div>
+                          {!selections.eventAutoDetect && (
+                            <div>
+                              <Label className="text-xs font-semibold text-slate-400 uppercase mb-2 block">Select Events Manually</Label>
+                              <div className="space-y-2 max-h-48 overflow-y-auto">
+                                {getEventsForRegion(selections.regions).map(evt => (
+                                  <label key={evt.id} className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${selections.selectedEventIds.includes(evt.id) ? 'border-primary bg-indigo-50' : 'border-slate-200 hover:border-slate-300'}`}>
+                                    <Checkbox
+                                      checked={selections.selectedEventIds.includes(evt.id)}
+                                      onCheckedChange={() => setSelections(s => ({
+                                        ...s,
+                                        selectedEventIds: s.selectedEventIds.includes(evt.id) ? s.selectedEventIds.filter(x => x !== evt.id) : [...s.selectedEventIds, evt.id]
+                                      }))}
+                                    />
+                                    <div className="flex-1">
+                                      <p className="text-sm font-medium">{evt.title}</p>
+                                      <p className="text-xs text-slate-400">{evt.startDate} · Severity: {evt.severity}/5</p>
+                                    </div>
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          <div>
+                            <Label className="text-xs font-semibold text-slate-400 uppercase mb-2 block">Evidence Sources</Label>
+                            <div className="space-y-2">
+                              {EVENT_EVIDENCE_SOURCES.map(src => (
+                                <label key={src} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer">
+                                  <Checkbox
+                                    checked={selections.eventSources.includes(src)}
+                                    onCheckedChange={() => setSelections(s => ({
+                                      ...s,
+                                      eventSources: s.eventSources.includes(src) ? s.eventSources.filter(x => x !== src) : [...s.eventSources, src]
+                                    }))}
+                                  />
+                                  <span className="text-sm text-slate-700">{src}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                            <p className="text-xs font-semibold text-indigo-800 uppercase">What you will get in summary</p>
+                            <ul className="text-sm text-indigo-700 space-y-1 list-disc list-inside">
+                              <li>Top relevant events in your date range & region</li>
+                              <li>Predicted impact per indicator group (direction, magnitude, confidence)</li>
+                              <li>Evidence links to supporting documents & reports</li>
+                            </ul>
+                            <p className="text-[10px] text-indigo-500 mt-1 italic">Evidence links will be included in the final summary.</p>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div className="space-y-6">
                     <h2 className="text-xl font-bold font-display">Data Sources</h2>
                     <div className="grid grid-cols-2 gap-3 mb-4">
                       <button
@@ -403,7 +514,7 @@ export default function CustomBuilder() {
                   </div>
                 )}
 
-                {step === 4 && (
+                {step === 5 && (
                   <div className="space-y-6">
                     <h2 className="text-xl font-bold font-display">Output Type</h2>
                     <div className="grid grid-cols-2 gap-4">
@@ -454,7 +565,7 @@ export default function CustomBuilder() {
                   </div>
                 )}
 
-                {step === 5 && (
+                {step === 6 && (
                   <div className="space-y-6">
                     {isGenerating ? (
                       <div className="flex flex-col items-center justify-center text-center py-8 space-y-6">
@@ -513,6 +624,19 @@ export default function CustomBuilder() {
                             {selections.outputType === 'subscribe' ? <Radio className="w-4 h-4 text-indigo-600" /> : <FileOutput className="w-4 h-4 text-violet-600" />}
                             <p className="text-sm font-semibold">{selections.outputType === 'subscribe' ? 'Tracked Dashboard (auto-updates)' : 'One-off Export (static)'}</p>
                           </div>
+                        </div>
+                        <div className={`p-4 rounded-xl border ${selections.eventAnalysisEnabled ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'}`}>
+                          <div className="flex items-center gap-2">
+                            <Zap className={`w-4 h-4 ${selections.eventAnalysisEnabled ? 'text-amber-600' : 'text-slate-400'}`} />
+                            <p className="text-sm font-semibold">
+                              Event Intelligence: {selections.eventAnalysisEnabled ? 'ON' : 'OFF'}
+                            </p>
+                          </div>
+                          {selections.eventAnalysisEnabled && (
+                            <p className="text-xs text-amber-700 mt-1 ml-6">
+                              {selections.eventTypes.length > 0 ? selections.eventTypes.map(t => EVENT_TYPE_LABELS[t]).join(', ') : 'All types'} · {selections.eventAutoDetect ? 'Auto-detect' : `${selections.selectedEventIds.length} events selected`}
+                            </p>
+                          )}
                         </div>
                       </>
                     )}

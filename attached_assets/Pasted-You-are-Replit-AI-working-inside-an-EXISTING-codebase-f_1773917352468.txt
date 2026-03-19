@@ -1,0 +1,246 @@
+You are Replit AI working inside an EXISTING codebase for a web-app that showcases Macroeconomic Data Products (templates + custom builder), dashboards, subscriptions (auto-updating dashboards), conversational query, historical/vibe analytics, feedback, and new dataset requests.
+ 
+GOAL (NEW FEATURE)
+Bhupen wants “Event-based Analysis” added to the tool:
+- An “Event Intelligence Agent” will fetch event-based documents (NSO + other sources) and link them to macroeconomic indicators.
+- The agent will produce event → indicator impact predictions (direction, magnitude band, confidence, rationale) that appear in the Data Product Summary.
+- This must be reflected in the WIREFRAME/UI now (even if the agent is mocked with static data).
+ 
+IMPORTANT
+- Implement UI + minimal backend stubs ONLY (wireframe/prototype). No heavy ML logic.
+- Do NOT break existing pages or flows. Follow the existing folder structure, UI patterns, and component conventions.
+- If the project uses React/Next/Vite: stay consistent. If there is Tailwind/shadcn already, use them; otherwise implement clean CSS modules or a small design system file.
+- Add realistic micro-transitions, loading states, empty states, and good visuals. This is a wireframe but should look “product-quality”.
+ 
+DELIVERABLES
+1) New “Event Intelligence” capability exposed in navigation + dashboards + data product builder flow.
+2) Event Intelligence screens that let users:
+   - Browse event catalog (wars, natural disasters, policy shocks, etc.)
+   - View event details + related documents/evidence
+   - See which indicators are linked + predicted impacts
+   - Enable/disable event analysis for a subscription or one-off data product run
+3) Data Product Summary updated to include:
+   - “Event-based Impact Summary” section with:
+     - Top 3 relevant events in selected date range + region
+     - Predicted impact per indicator group (GDP, inflation, trade, labor, etc.)
+     - Confidence + rationale + evidence links (documents)
+4) Minimal mocked API endpoints (or JSON mocks) to support the UI.
+ 
+-----------------------------------------
+A) INFORMATION ARCHITECTURE / NAV
+-----------------------------------------
+Add a new primary nav section:
+- “Event Intelligence”
+ 
+Within it (tabs or sub-nav):
+1. Event Feed (default)
+2. Event Library (searchable)
+3. Agent Monitor (status + logs)
+4. Evidence Vault (documents)
+ 
+Also add “Events” as a secondary tab inside:
+- Subscription Dashboard page (overlay events on charts + event summary card)
+- Data Product Details page (for both template and custom products)
+ 
+-----------------------------------------
+B) USER FLOWS (END-TO-END)
+-----------------------------------------
+ 
+FLOW 1: Create Custom Data Product (Wizard)
+Existing steps are region → indicators → date range → sources (optional) → review → create/subscription.
+Add one new step AFTER “Date Range” and BEFORE “Sources (optional)”:
+ 
+Step: “Event-based Analysis (optional)”
+UI requirements:
+- Toggle: “Include Event-based Impact Summary in my data product”
+- When ON:
+  - Region-aware event filter:
+    - Event types (War/Conflict, Natural Calamity, Policy/Regulation, Financial Crisis, Pandemic/Health, Commodity Shock)
+    - “Auto-detect events in my date range” (default ON)
+    - Optional manual selection: pick events from list (multi-select)
+  - Sources checkbox list (wireframe-level): NSO Documents, UN/UNData Bulletins, Central Bank releases, News/Press Releases, Disaster databases
+  - Output preview panel:
+    - “What you will get in summary” (3 bullets)
+    - “Evidence links will be included” note
+Micro-interactions:
+- Toggle animates open/close with smooth height transition.
+- Selecting types filters events list instantly with subtle fade.
+- Skeleton loaders while “fetching events” (mocked).
+ 
+FLOW 2: Subscribe to Data Product (Auto-updating dashboard)
+When user chooses “Subscribe” (not paid), include an option:
+- “Include Event Intelligence in this subscription”
+- Show next scheduled refresh time (mocked)
+- Show “Agent will monitor selected sources and update insights when new events/documents arrive.”
+ 
+FLOW 3: Dashboard Usage
+In dashboard:
+- A top “Event Impact” card showing:
+  - 1–3 latest relevant events
+  - Quick predicted direction for selected indicator(s)
+  - Button “View Evidence”
+- Chart overlay:
+  - Toggle “Show event markers”
+  - Vertical markers for event start date; hover shows event tooltip
+- Right side panel (or drawer):
+  - “Events in Range” list with quick filters
+ 
+FLOW 4: Event Intelligence → Event Details
+Event detail page includes:
+- Header: Event title, type badge, severity, impacted regions, date range
+- Tabs:
+  1) Overview (human-readable summary)
+  2) Evidence (documents list + snippets)
+  3) Indicator Linkage (table of indicators linked + mapping confidence)
+  4) Predicted Impacts (cards by indicator group + confidence + rationale)
+- “Link to Subscription / Product” CTA opens modal:
+  - Choose which subscription/product
+  - Select indicators to attach to (default: all selected indicators that match)
+  - Confirm
+ 
+FLOW 5: Agent Monitor
+Agent monitor page includes:
+- Status: Idle / Running / Error
+- Last run timestamp, sources checked, documents ingested, events updated
+- A “Run now” button (wireframe) that calls a stub endpoint and animates status
+- Logs list (mocked) with searchable text
+Micro-transitions:
+- Status pill animates color and pulses when running.
+- Log entries slide in.
+ 
+-----------------------------------------
+C) UI SCREENS TO IMPLEMENT (WIREFRAME)
+-----------------------------------------
+ 
+1) /event-intelligence/feed
+- Layout: left filters + main event cards
+- Filters: region (auto from user selection), date range, types, severity
+- Event cards: title, date, type, impacted regions, “#documents”, quick impact tags (e.g., Inflation ↑, GDP ↓)
+- Empty state with CTA “Adjust filters” and “Explore library”
+ 
+2) /event-intelligence/library
+- Search bar, advanced filters, sort (Newest, Severity, Relevance)
+- Table/list view toggle
+ 
+3) /event-intelligence/event/:id
+- Detailed view as above
+ 
+4) /event-intelligence/agent
+- Monitor + logs + run now
+ 
+5) /event-intelligence/evidence
+- Document list:
+  - Source (NSO/UN/etc), publish date, title, extracted tags, “linked events”
+- Document detail drawer:
+  - Snippet + metadata + link placeholder + “linked indicators”
+ 
+6) Modify existing pages:
+- Custom Builder Wizard: add “Event-based Analysis (optional)” step
+- Product Summary page: add “Event-based Impact Summary” section
+- Subscription Dashboard: add “Event Impact” card + chart overlay toggle
+ 
+-----------------------------------------
+D) DATA MODELS (MOCK FIRST)
+-----------------------------------------
+Create a simple mock model (JSON or backend in-memory) for:
+ 
+Event:
+- id, title, type, severity (1–5), regions[], start_date, end_date
+- summary (short), tags[]
+- linked_indicators[]: { indicator_name, indicator_id(optional), link_confidence }
+- predicted_impacts[]: { indicator_group, direction(up/down/neutral), magnitude(low/med/high), confidence(0-1), rationale }
+ 
+Document/Evidence:
+- id, source (NSO/UN/CB/News), title, published_at, url (placeholder)
+- snippet, extracted_entities[], linked_event_ids[], linked_indicator_names[]
+ 
+Agent Status:
+- state (IDLE/RUNNING/ERROR), last_run_at, last_error
+- stats: documents_ingested, events_updated, indicators_linked
+- logs[]: { timestamp, level, message }
+ 
+-----------------------------------------
+E) BACKEND / API (MINIMAL STUBS)
+-----------------------------------------
+If backend exists (Flask/Node/etc), add lightweight endpoints that serve mock data:
+ 
+GET  /api/events?region=&from=&to=&types=
+GET  /api/events/:id
+GET  /api/evidence?source=&event_id=
+GET  /api/agent/event-intelligence/status
+POST /api/agent/event-intelligence/run   (returns {status:"started"})
+POST /api/products/:id/event-intelligence/config  (stores user config; mock persistence ok)
+ 
+If there’s no backend or you prefer front-end only:
+- Store mocks in /data/mock/events.json and /data/mock/evidence.json
+- Create a small “api.ts” wrapper that simulates latency with setTimeout + returns mocks.
+ 
+Include realistic loading states for every call.
+ 
+-----------------------------------------
+F) VISUAL DESIGN & MICRO-TRANSITIONS (MUST)
+-----------------------------------------
+- Use a modern web-app layout: left sidebar + top header + content area.
+- Use cards, badges, subtle shadows, rounded corners.
+- Animations:
+  - Page transitions: subtle fade + slide (200–300ms)
+  - Drawer open/close: slide-in from right
+  - Filters expanding: smooth height transitions
+  - Chart event tooltip: fade in/out
+- Loading:
+  - Skeleton loaders on lists and summary panels
+  - “Agent running” animated status + progress bar (mock)
+- Empty & error:
+  - Helpful empty states with CTA
+  - Error banners with “Retry” button
+ 
+-----------------------------------------
+G) CHARTING (WIREFRAME LEVEL)
+-----------------------------------------
+If charts already exist, extend them:
+- Add event markers (vertical lines or dots) based on event start_date
+- Tooltip shows event title + type + quick predicted impact tags
+If charts don’t exist yet, use a placeholder line chart component with mock data.
+ 
+-----------------------------------------
+H) INTEGRATION INTO DATA PRODUCT SUMMARY
+-----------------------------------------
+On the final Data Product Summary screen, add a new section:
+ 
+“Event-based Impact Summary”
+- Top Events (3 cards)
+- “Predicted Indicator Impacts” (table):
+  - Indicator Group | Direction | Confidence | Rationale | Evidence
+- “Evidence” links open a drawer listing documents/snippets
+- Show a disclaimer: “Predictions are model-generated and should be validated.”
+ 
+Also, show “Event Intelligence: ON/OFF” status for the product/subscription.
+ 
+-----------------------------------------
+I) IMPLEMENTATION CHECKLIST (DO THIS IN ORDER)
+-----------------------------------------
+1) Inspect existing routes/pages/components and identify where:
+   - wizard steps are defined
+   - dashboards and product summary are rendered
+   - layout/nav is defined
+2) Add navigation item “Event Intelligence” and routes/pages.
+3) Implement mock API layer + mock datasets.
+4) Build Event Feed + Event Detail + Evidence + Agent Monitor pages.
+5) Add the wizard step “Event-based Analysis (optional)” with config state.
+6) Inject Event Impact UI into:
+   - Data Product Summary
+   - Subscription Dashboard
+7) Ensure responsive behavior (mobile collapses sidebar to drawer).
+8) Add basic smoke tests or minimal UI checks if the repo has a test setup.
+ 
+-----------------------------------------
+J) DEFINITION OF DONE
+-----------------------------------------
+- App compiles and runs in Replit.
+- All new pages render with mock data.
+- Wizard includes Event-based Analysis step and shows it in final summary.
+- Dashboard shows event overlay toggles and Event Impact card.
+- Agent Monitor “Run now” simulates a run and updates status/logs.
+- No existing flows break; navigation remains consistent.
+ 
+Now implement these changes directly in the codebase.
