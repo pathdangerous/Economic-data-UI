@@ -1,0 +1,201 @@
+You are building a WEB APP wireframe (UI prototype) for a Macro-Economic Data Product Platform.
+ 
+GOAL
+Create a high-fidelity wireframe UI (not full backend logic) that demonstrates the end-to-end product experience:
+- User registration + KYC + access control
+- Data product subscription
+- Region + indicator selection + date range + optional source selection
+- Data product generation result page: download link, dashboard, and AI-like summary
+- Conversational query interface for event-driven indicator impact exploration
+- Dashboards + historical access + “Vibe Analytics”
+- Feedback + New dataset requests
+ 
+TECH STACK (use this unless project already exists differently)
+- Next.js (App Router) + TypeScript
+- TailwindCSS
+- shadcn/ui components (install and use)
+- lucide-react icons
+- recharts for charts
+- framer-motion for micro-transitions
+- React Hook Form + zod for forms/validation
+- Use a simple mocked “API layer” with local JSON + setTimeout to simulate network calls
+- No real authentication server needed — use localStorage + mocked tokens/roles
+ 
+VISUAL & UX STYLE (IMPORTANT)
+- Clean fintech aesthetic: lots of whitespace, crisp typography, modern cards, subtle gradients
+- Layout: left sidebar navigation + top bar (search, notifications, profile)
+- Responsive: Desktop-first but works on tablet/mobile (sidebar collapses to drawer)
+- Use micro-interactions everywhere:
+  - Page transitions (fade/slide)
+  - Button hover lift + subtle shadow change
+  - Loading skeletons during “fetch”
+  - Wizard step transitions with progress animation
+  - Toast notifications for actions (success/failure)
+  - Inline validation animations (shake/colored border)
+- Use “great visuals”: strong empty states, illustrated placeholders, tasteful gradients, section headers, badges, chips
+ 
+INFORMATION ARCHITECTURE
+Create these main routes (App Router):
+1) / (Marketing Landing)
+2) /auth/register (Registration)
+3) /auth/login (Login)
+4) /auth/kyc (KYC wizard, stepper)
+5) /app (Authenticated shell + default dashboard)
+6) /app/subscriptions (Data product subscription marketplace)
+7) /app/create (Create Data Product wizard)
+8) /app/products/[id] (Data product detail: download link + dashboard + summary)
+9) /app/chat (Conversational query interface)
+10) /app/dashboards (Dashboards hub)
+11) /app/history (Historical Data Access & Vibe Analytics)
+12) /app/feedback (Feedback center)
+13) /app/requests (New Dataset Requests)
+14) /app/settings (Profile, purpose/motive, org, access tier)
+ 
+ACCESS CONTROL / ROLES
+Mock roles: viewer, analyst, admin
+Mock subscription tiers: Free, Pro, Enterprise
+Gate certain features:
+- Free: limited sources + limited date range + limited exports
+- Pro: more sources + full dashboards
+- Enterprise: everything + team management placeholder UI
+Show lock icons + upgrade CTAs on restricted features
+ 
+CORE USER FLOWS TO IMPLEMENT
+A) Registration Flow (collect regular info + purpose/motive)
+- Name, email, password, country, organization, role
+- Purpose/motive (dropdown + free text): research, investment, policy, academic, risk monitoring, other
+- After register: route to /auth/kyc
+ 
+B) KYC & Access Control Flow (wizard)
+- Step 1: Identity basics (DOB, address, ID type)
+- Step 2: Organization verification (org type, website, proof placeholder upload)
+- Step 3: Intended usage & compliance checkbox
+- Step 4: Review & submit
+Show “KYC pending” status card in app until “approved” (mock approval toggle in settings for demo)
+ 
+C) Data Product Subscription Marketplace
+- Cards for macro packages (GDP pack, Inflation pack, Labor pack, External sector pack, Fiscal pack, Financial conditions pack)
+- Each card shows included indicators, update frequency, available sources (WB/IMF/FRED/UNdata)
+- Subscribe CTA -> confirmation modal -> updates the user subscription state
+ 
+D) Create Data Product Wizard (/app/create)
+Step-by-step wizard with progress:
+1. Select Region: Country / Region group (chips + searchable dropdown)
+2. Select Indicators: multi-select with categories + search + “recommended bundles”
+3. Date Range: preset chips (1Y/5Y/10Y/custom) + date picker
+4. Sources (optional): checkboxes with tooltips (World Bank, IMF, FRED, UNData) + “Auto-select best sources”
+5. Review: shows what will be generated + estimated coverage gauge
+6. Generate: simulate job run with progress bar + logs panel
+On completion -> route to /app/products/[id]
+ 
+E) Data Product Detail Page (/app/products/[id])
+Must include:
+- Download links: CSV + JSON + “API link” (mock)
+- Dashboard section:
+  - Multi-line time series chart for selected indicators
+  - Filters: indicator, source, frequency, normalize, compare regions
+  - Table view with pagination + export button
+- “Summary of analysis” panel:
+  - Bullet insights, anomaly highlights, trend description, correlations (mocked)
+  - “Vibe Analytics” mini-cards: Momentum, Volatility, Regime, Surprise score
+- “Provenance & Sources” section:
+  - Shows why multiple sources exist (coverage, latency, methodology differences, redundancy)
+  - Each indicator row: chosen source + fallback source + confidence (mock)
+- CTA buttons: “Ask in Chat”, “Request missing dataset”, “Give feedback”
+ 
+F) Conversational Query Interface (/app/chat)
+Chat UI with:
+- Left: conversation history list
+- Main: chat thread with assistant messages
+- Right: “Context Panel” showing selected region, indicators, date range, sources, and citations-like references
+Support example prompts:
+- “What event explains the spike in inflation in 2022?”
+- “Compare GDP growth before/after policy rate changes”
+- “Show leading indicators for recession risk”
+Mock responses with structured cards:
+- “Insight card”
+- “Related indicators”
+- “Suggested charts”
+- “Source citations” (mock)
+ 
+G) Dashboards Hub (/app/dashboards)
+Provide multiple dashboard templates:
+- Macro Overview
+- Inflation & Rates
+- Labor Market
+- External Sector
+- Fiscal Health
+Each template opens a dashboard page section with charts + filters + notes
+ 
+H) Historical Data Access & Vibe Analytics (/app/history)
+- Search + browse indicators
+- Indicator detail drawer shows metadata + coverage + source availability
+- Vibe Analytics section:
+  - Trend regime classification (mock)
+  - Volatility bands chart (mock)
+  - Anomaly timeline
+  - “Event overlay” toggle (mock events)
+ 
+I) Feedback Center (/app/feedback)
+- NPS-style rating + free text
+- Tagging: data quality, UI, missing indicator, wrong mapping, performance
+- View submitted feedback history (mock)
+ 
+J) New Dataset Requests (/app/requests)
+- Form: dataset name, indicator(s), region(s), preferred sources, urgency, use-case
+- Shows queue status: Submitted -> Under review -> Planned -> Delivered (mock)
+ 
+DATA MODELS (mock)
+Create /lib/mockData.ts with:
+- Regions list
+- Indicator catalog with categories (GDP, inflation, labor, external, fiscal, financial, sentiment)
+- Sources list (WB/IMF/FRED/UNData)
+- Example products (generated data products)
+- Example time series points (generate random but realistic shapes)
+ 
+COMPONENTS
+Create reusable components:
+- AppShell (sidebar + topbar)
+- StepperWizard
+- IndicatorMultiSelect (search + chips + category filters)
+- SourceSelector (with availability badges)
+- CoverageMeter (gauge)
+- LineChartCard (recharts)
+- DataTable (sortable + paginated)
+- InsightCards + VibeCards
+- EmptyState component
+- Toast system
+ 
+MICRO-TRANSITIONS (must implement with framer-motion)
+- Sidebar open/close animation
+- Page transitions (layout-level)
+- Wizard step transitions
+- Chart loading skeleton fade-in
+- Cards hover motion
+- Modal open/close
+ 
+DELIVERABLE / ACCEPTANCE CRITERIA
+- App runs successfully with `npm run dev`
+- Navigation works across all routes
+- All core flows are clickable end-to-end without backend
+- UI looks polished (not barebones)
+- Uses mock API delays + skeletons to feel real
+- Includes clear copy explaining the product purpose (macroeconomic data products platform)
+ 
+IMPLEMENTATION PLAN
+1) Initialize Next.js + Tailwind + dependencies
+2) Build marketing + auth pages
+3) Build AppShell + protected routes (mock auth)
+4) Implement Subscription page
+5) Implement Create wizard + simulated generate job
+6) Implement Product detail page + dashboard + summary
+7) Implement Chat page + context panel
+8) Implement History/Vibe, Feedback, Requests, Settings pages
+9) Add micro-transitions + skeletons + final polish
+ 
+IMPORTANT
+- Do NOT leave TODOs for core pages. Every route must render meaningful UI.
+- Prefer realistic UI copy over lorem ipsum.
+- Keep code organized and readable.
+ 
+Now implement the full project.

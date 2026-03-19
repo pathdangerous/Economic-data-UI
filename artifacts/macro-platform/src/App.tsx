@@ -1,0 +1,77 @@
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/use-auth";
+
+import NotFound from "@/pages/not-found";
+import Landing from "@/pages/marketing/Landing";
+import Login from "@/pages/auth/Login";
+import Register from "@/pages/auth/Register";
+import KycWizard from "@/pages/auth/Kyc";
+import Dashboard from "@/pages/app/Dashboard";
+import Products from "@/pages/app/Products";
+import Subscriptions from "@/pages/app/Subscriptions";
+import CreateProduct from "@/pages/app/CreateProduct";
+import ProductDetail from "@/pages/app/ProductDetail";
+import Chat from "@/pages/app/Chat";
+import DashboardsHub from "@/pages/app/DashboardsHub";
+import History from "@/pages/app/History";
+import Feedback from "@/pages/app/Feedback";
+import Requests from "@/pages/app/Requests";
+import Settings from "@/pages/app/Settings";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000,
+    },
+  },
+});
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType<any> }) {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <Redirect to="/auth/login" />;
+  }
+  return <Component />;
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route path="/auth/login" component={Login} />
+      <Route path="/auth/register" component={Register} />
+      <Route path="/auth/kyc" component={KycWizard} />
+      <Route path="/app">{() => <ProtectedRoute component={Dashboard} />}</Route>
+      <Route path="/app/products">{() => <ProtectedRoute component={Products} />}</Route>
+      <Route path="/app/subscriptions">{() => <ProtectedRoute component={Subscriptions} />}</Route>
+      <Route path="/app/create">{() => <ProtectedRoute component={CreateProduct} />}</Route>
+      <Route path="/app/products/:id">{() => <ProtectedRoute component={ProductDetail} />}</Route>
+      <Route path="/app/chat">{() => <ProtectedRoute component={Chat} />}</Route>
+      <Route path="/app/dashboards">{() => <ProtectedRoute component={DashboardsHub} />}</Route>
+      <Route path="/app/history">{() => <ProtectedRoute component={History} />}</Route>
+      <Route path="/app/feedback">{() => <ProtectedRoute component={Feedback} />}</Route>
+      <Route path="/app/requests">{() => <ProtectedRoute component={Requests} />}</Route>
+      <Route path="/app/settings">{() => <ProtectedRoute component={Settings} />}</Route>
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
