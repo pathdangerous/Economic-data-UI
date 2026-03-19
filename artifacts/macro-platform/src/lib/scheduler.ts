@@ -1,10 +1,12 @@
 import { create } from 'zustand';
-import { TrackedSubscription, UpdateLogEntry, MOCK_TRACKED_SUBSCRIPTIONS } from './mockData';
+import { TrackedSubscription, UpdateLogEntry, RunRecord, MOCK_TRACKED_SUBSCRIPTIONS, MOCK_RUNS } from './mockData';
 
 interface SchedulerState {
   subscriptions: TrackedSubscription[];
+  runs: RunRecord[];
   isRunningCycle: boolean;
   addSubscription: (sub: TrackedSubscription) => void;
+  addRun: (run: RunRecord) => void;
   updateSubscription: (id: string, updates: Partial<TrackedSubscription>) => void;
   checkNow: (id: string) => Promise<void>;
   runUpdateCycle: () => Promise<void>;
@@ -101,10 +103,15 @@ function reviseLastDataPoint(sub: TrackedSubscription): TrackedSubscription['cha
 
 export const useScheduler = create<SchedulerState>((set, get) => ({
   subscriptions: [...MOCK_TRACKED_SUBSCRIPTIONS],
+  runs: [...MOCK_RUNS],
   isRunningCycle: false,
 
   addSubscription: (sub) => {
     set(state => ({ subscriptions: [...state.subscriptions, sub] }));
+  },
+
+  addRun: (run) => {
+    set(state => ({ runs: [...state.runs, run] }));
   },
 
   updateSubscription: (id, updates) => {

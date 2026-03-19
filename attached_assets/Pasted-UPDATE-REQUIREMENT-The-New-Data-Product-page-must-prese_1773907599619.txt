@@ -1,0 +1,109 @@
+UPDATE REQUIREMENT: The "New Data Product" page must present a clear choice:
+(A) Select from available data products (templates)
+(B) Create a custom data product
+ 
+GOAL:
+Implement a web-app wireframe flow that starts with an entry decision screen and then routes into either:
+- Template flow (choose a template and configure it)
+- Custom flow (build from scratch: region → indicators → date range → sources)
+ 
+INFORMATION ARCHITECTURE / ROUTES:
+- /app/new                         (ENTRY CHOICE PAGE)
+- /app/new/template                (TEMPLATE PICKER + CONFIG WIZARD)
+- /app/new/custom                  (CUSTOM BUILDER WIZARD)
+- /app/catalog                     (Optional: full catalog browsing)
+- /app/subscriptions               (Tracked dashboards list)
+- /app/subscriptions/[id]          (Tracked dashboard detail)
+- /app/create/run/[id]             (Optional: one-off generated output view)
+ 
+1) BUILD /app/new (ENTRY CHOICE PAGE)
+Layout:
+- Header: "Create a New Data Product"
+- Subtext: "Start from a template or build a custom product."
+- Two large selectable cards (50/50 on desktop, stacked on mobile):
+  Card 1: "Use a Template"
+    - icon, short description
+    - bullet highlights: faster, best-practice indicator bundles, recommended sources
+    - Primary CTA button: "Browse Templates"
+  Card 2: "Custom Data Product"
+    - icon, short description
+    - bullet highlights: choose any indicators, regions, and sources
+    - Primary CTA button: "Build Custom"
+- Micro-transitions:
+  - Hover: subtle lift + shadow + border glow
+  - Click: ripple/tap feedback
+  - Route transition: fade + slide
+- Secondary link below cards: "View all existing subscribed dashboards" → /app/subscriptions
+ 
+Behavior:
+- Clicking "Browse Templates" routes to /app/new/template
+- Clicking "Build Custom" routes to /app/new/custom
+ 
+2) /app/new/template (TEMPLATE PICKER + CONFIG)
+Template Picker section:
+- Search bar + filters:
+  - Category: GDP/Inflation/Labor/Fiscal/External/Financial Conditions/Climate-Energy
+  - Supported sources: WB/IMF/FRED/UNData
+  - Update frequency: daily/weekly/monthly/quarterly
+- Template cards show:
+  - Template name + short description
+  - Indicator count + sample indicators chips
+  - Supported sources badges
+  - Typical update frequency
+  - CTA: "Use this template"
+ 
+When a template is chosen, open a step wizard modal or route-based wizard:
+Steps:
+1) Region(s)
+2) Indicator subset (optional)
+3) Date range policy (Rolling vs Fixed)
+4) Source preference (Auto best-per-indicator or lock where possible)
+5) Output type choice:
+   - One-off export (Generate once)
+   - Subscribe (Tracked dashboard auto-updates)
+6) Review + Confirm
+ 
+Confirm actions:
+- If one-off: create a run record and route to /app/create/run/[id]
+- If subscribe: create subscription record and route to /app/subscriptions/[id]
+ 
+3) /app/new/custom (CUSTOM BUILDER)
+Wizard steps:
+1) Region selection
+2) Indicator selection (search + categories + “recommended set” toggle)
+3) Date range (rolling vs fixed)
+4) Source selection (optional):
+   - Auto per-indicator OR choose preferred sources in priority order (WB/IMF/FRED/UNData)
+   - Show per-indicator mapping/provenance preview table (mocked is fine)
+5) Output type choice:
+   - One-off export (Generate once)
+   - Subscribe (Tracked dashboard auto-updates)
+6) Review + Confirm
+ 
+Micro-transitions:
+- Stepper progress bar animates between steps
+- Form sections expand/collapse smoothly
+- Toast after confirm
+- Skeleton loaders for “preview mapping”
+ 
+4) IMPORTANT: KEEP SUBSCRIPTION SEMANTICS
+Subscription is NOT paid.
+Subscribe means create a tracked dashboard that auto-refreshes when source updates.
+- Ensure both template flow and custom flow can end in either:
+  - One-off run OR tracked subscription
+ 
+5) IMPLEMENT MOCK DATA + STATE
+- Add mock templates list in /data/templates.ts
+- Add mock subscription store in /data/subscriptions.ts (or localStorage)
+- Add mock runs store in /data/runs.ts
+- Reuse existing mocked scheduler:
+  - subscriptions have last_checked_at, last_updated_at, next_check_at, update_log
+  - “Check now” updates simulated data
+ 
+6) QA ACCEPTANCE (must pass in the prototype)
+- /app/new shows two choices clearly
+- Both flows work end-to-end:
+  - Template → Subscribe → subscription detail shows dashboard + update log + check now
+  - Custom → One-off → run detail shows charts + download buttons
+- Responsive web layout (desktop + mobile)
+- No pricing/payments anywhere

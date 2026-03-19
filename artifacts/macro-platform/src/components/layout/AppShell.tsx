@@ -39,7 +39,7 @@ const NAV_ITEMS = [
   { name: "My Products", href: "/app/products", icon: Database },
   { name: "Catalog", href: "/app/catalog", icon: BookOpen },
   { name: "Tracked Dashboards", href: "/app/subscriptions", icon: Radio },
-  { name: "Create Product", href: "/app/create", icon: PlusCircle, highlight: true },
+  { name: "New Data Product", href: "/app/new", icon: PlusCircle, highlight: true },
   { name: "AI Chat", href: "/app/chat", icon: MessageSquare },
   { name: "History", href: "/app/history", icon: History },
   { name: "Data Requests", href: "/app/requests", icon: GitPullRequest },

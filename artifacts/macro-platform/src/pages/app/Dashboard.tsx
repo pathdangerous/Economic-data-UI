@@ -41,7 +41,7 @@ export default function Dashboard() {
             <h1 className="text-3xl font-bold font-display text-slate-900">Platform Overview</h1>
             <p className="text-slate-500 mt-1">Welcome back, {user?.name?.split(' ')[0]}. Here's your workspace summary.</p>
           </div>
-          <Link href="/app/create">
+          <Link href="/app/new">
             <Button className="rounded-xl shadow-lg shadow-primary/20 hover:-translate-y-0.5 transition-transform">
               <PlusCircle className="mr-2 w-4 h-4" /> New Data Product
             </Button>

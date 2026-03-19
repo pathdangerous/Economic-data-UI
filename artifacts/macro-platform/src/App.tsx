@@ -14,6 +14,10 @@ import Products from "@/pages/app/Products";
 import Catalog from "@/pages/app/Catalog";
 import Subscriptions from "@/pages/app/Subscriptions";
 import SubscriptionDetail from "@/pages/app/SubscriptionDetail";
+import NewProduct from "@/pages/app/NewProduct";
+import TemplatePicker from "@/pages/app/TemplatePicker";
+import CustomBuilder from "@/pages/app/CustomBuilder";
+import RunDetail from "@/pages/app/RunDetail";
 import CreateProduct from "@/pages/app/CreateProduct";
 import ProductDetail from "@/pages/app/ProductDetail";
 import Chat from "@/pages/app/Chat";
@@ -52,6 +56,10 @@ function Router() {
       <Route path="/app/catalog">{() => <ProtectedRoute component={Catalog} />}</Route>
       <Route path="/app/subscriptions">{() => <ProtectedRoute component={Subscriptions} />}</Route>
       <Route path="/app/subscriptions/:id">{() => <ProtectedRoute component={SubscriptionDetail} />}</Route>
+      <Route path="/app/new">{() => <ProtectedRoute component={NewProduct} />}</Route>
+      <Route path="/app/new/template">{() => <ProtectedRoute component={TemplatePicker} />}</Route>
+      <Route path="/app/new/custom">{() => <ProtectedRoute component={CustomBuilder} />}</Route>
+      <Route path="/app/create/run/:id">{() => <ProtectedRoute component={RunDetail} />}</Route>
       <Route path="/app/create">{() => <ProtectedRoute component={CreateProduct} />}</Route>
       <Route path="/app/products/:id">{() => <ProtectedRoute component={ProductDetail} />}</Route>
       <Route path="/app/chat">{() => <ProtectedRoute component={Chat} />}</Route>

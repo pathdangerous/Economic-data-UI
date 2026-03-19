@@ -108,10 +108,14 @@ React + Vite UI prototype for a Macro-Economic Data Product Platform. All data i
   - `/auth/login`, `/auth/register`, `/auth/kyc` — Auth flow with KYC wizard
   - `/app` — Dashboard overview with stats, recent products, tracked dashboards
   - `/app/products` — My data products list
-  - `/app/catalog` — Data product template catalog (GDP, Inflation, Labor, External, Fiscal, Financial packs)
+  - `/app/new` — Entry choice page: "Use a Template" or "Build Custom" (two large cards)
+  - `/app/new/template` — Template picker with search/filters + 6-step config wizard (regions, indicators, date, sources, output type, review)
+  - `/app/new/custom` — Custom builder wizard (regions, indicators, date, sources, output type, review)
+  - `/app/create/run/:id` — One-off run detail: charts, provenance, CSV/JSON/download buttons
+  - `/app/catalog` — Data product template catalog (also accessible from sidebar)
   - `/app/subscriptions` — Tracked dashboards list with filters, status badges, check/pause actions
-  - `/app/subscriptions/:id` — Subscription detail: time series chart, data freshness card, update log timeline, provenance table, config section
-  - `/app/create` — Multi-step data product creation wizard
+  - `/app/subscriptions/:id` — Subscription detail: time series chart, data freshness card, update log timeline, provenance table
+  - `/app/create` — Legacy multi-step data product creation wizard
   - `/app/products/:id` — Product detail with metrics and time series
   - `/app/chat` — AI chat interface
   - `/app/dashboards` — Dashboard templates hub
@@ -119,4 +123,5 @@ React + Vite UI prototype for a Macro-Economic Data Product Platform. All data i
   - `/app/feedback` — Feedback submission
   - `/app/requests` — Dataset requests
   - `/app/settings` — Account settings with KYC status, profile, API keys
-- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand), `src/components/layout/AppShell.tsx` (sidebar layout)
+- Both template and custom flows support two output types: Subscribe (tracked dashboard) or One-off Export
+- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand + runs store), `src/components/layout/AppShell.tsx` (sidebar layout)

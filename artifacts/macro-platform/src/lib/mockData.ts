@@ -264,7 +264,7 @@ export const MOCK_PRODUCTS = [
   }
 ];
 
-function makeChartData(indicatorIds: string[], months: number) {
+export function makeChartData(indicatorIds: string[], months: number) {
   const base = generateTimeSeries(months, 2 + Math.random() * 3, 0.3);
   return base.map(d => {
     const row: Record<string, any> = { date: d.date };
@@ -358,6 +358,39 @@ export const MOCK_TRACKED_SUBSCRIPTIONS: TrackedSubscription[] = [
       { indicatorId: 'wage_growth', indicatorName: 'Wage Growth (YoY)', chosenSource: 'IMF', fallbackSource: 'World Bank', confidence: 0.78, lastUpdated: hoursAgo(240) },
     ],
     chartData: makeChartData(['unemp_rate', 'wage_growth'], 24),
+  },
+];
+
+export interface RunRecord {
+  id: string;
+  name: string;
+  regions: string[];
+  indicatorIds: string[];
+  sources: string[];
+  dateRange: { start: string; end: string };
+  frequency: string;
+  createdAt: string;
+  status: 'completed' | 'processing' | 'failed';
+  chartData: Array<Record<string, any>>;
+  provenance: ProvenanceEntry[];
+}
+
+export const MOCK_RUNS: RunRecord[] = [
+  {
+    id: 'run_1',
+    name: 'G7 GDP Snapshot — Q4 2024',
+    regions: ['g7'],
+    indicatorIds: ['gdp_real', 'gdp_nominal'],
+    sources: ['imf', 'wb'],
+    dateRange: { start: '2020-01-01', end: '2025-03-01' },
+    frequency: 'quarterly',
+    createdAt: hoursAgo(48),
+    status: 'completed',
+    chartData: makeChartData(['gdp_real', 'gdp_nominal'], 20),
+    provenance: [
+      { indicatorId: 'gdp_real', indicatorName: 'Real GDP Growth', chosenSource: 'IMF', fallbackSource: 'World Bank', confidence: 0.95, lastUpdated: hoursAgo(48) },
+      { indicatorId: 'gdp_nominal', indicatorName: 'Nominal GDP', chosenSource: 'IMF', fallbackSource: 'World Bank', confidence: 0.92, lastUpdated: hoursAgo(48) },
+    ],
   },
 ];
 
