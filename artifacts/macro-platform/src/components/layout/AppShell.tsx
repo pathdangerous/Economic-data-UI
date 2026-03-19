@@ -18,7 +18,8 @@ import {
   ChevronLeft,
   Radio,
   BookOpen,
-  Zap
+  Zap,
+  Inbox
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,10 @@ const NAV_ITEMS = [
   { name: "History", href: "/app/history", icon: History },
   { name: "Data Requests", href: "/app/requests", icon: GitPullRequest },
   { name: "Feedback", href: "/app/feedback", icon: MessageCircle },
+];
+
+const ADMIN_NAV_ITEMS = [
+  { name: "Feedback Inbox", href: "/app/admin/feedback", icon: Inbox },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -113,6 +118,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+
+              {user?.role === 'admin' && (
+                <>
+                  <div className="mt-4 mb-1 px-3">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Admin</span>
+                  </div>
+                  {ADMIN_NAV_ITEMS.map((item) => {
+                    const isActive = location === item.href || location.startsWith(item.href);
+                    return (
+                      <Link key={item.name} href={item.href}>
+                        <span className={`
+                          flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer
+                          ${isActive
+                            ? "bg-indigo-50 text-primary"
+                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}
+                        `}>
+                          <item.icon className={`w-4 h-4 ${isActive ? "text-primary" : "text-slate-400"}`} />
+                          {item.name}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </>
+              )}
             </nav>
 
             <div className="p-4 mt-auto border-t border-slate-100">

@@ -1,0 +1,160 @@
+You are working inside our existing Replit web-app wireframe project for the **Macroeconomic Data Product Platform**.
+ 
+GOAL (single change): **Add “Feedback on Created Data Product” end-to-end into the existing wireframe**.
+This is NOT a new app. Modify the current wireframe pages/components and navigation so feedback is a first-class feature tied to a specific data product.
+ 
+========================
+WHAT YOU MUST DO
+========================
+1) Locate the current wireframe structure (pages/routes/components). Do NOT recreate from scratch.
+2) Implement a complete feedback flow that is accessible from:
+   - Product Dashboard (subscribed product)
+   - Data Product Summary page (event-based narrative page)
+   - Download/Export area (post-build output area)
+3) Ensure feedback is **explicitly linked to Product ID + User ID + Version/Run ID (if present)**.
+4) Store feedback in a simple local in-memory store for wireframe demo OR a lightweight JSON store file (preferred) such as:
+   - `/data/feedback.json`
+   - `/data/products.json` (if it already exists)
+   If the project already uses a mock DB / local storage, extend that.
+5) Add an Admin-facing “Feedback Inbox” view to browse feedback by product, indicator, type, and status.
+6) Add micro-transitions and modern visuals (but keep it wireframe-focused). Use minimal styling but include:
+   - skeleton loading
+   - subtle hover states
+   - success toasts
+   - slide-in drawer/modal transitions
+ 
+========================
+NEW UI ELEMENTS TO ADD
+========================
+ 
+A) Product Dashboard page (existing)
+- Add a prominent button: **“Give Feedback”**
+- Clicking opens a **right-side drawer** (not a new page) with tabs:
+  1. Overall Rating
+  2. Mapping & Data Issues
+  3. Dashboard/UX Feedback
+  4. Event-Based Summary Feedback (if events module exists)
+ 
+Drawer contents:
+- Overall Rating:
+  - Star rating (1–5)
+  - “Usefulness” checkbox tags (e.g., Accurate, Timely, Clear, Actionable)
+  - Comment box
+- Mapping & Data Issues:
+  - Table-style “Issue rows” where user can add multiple issues:
+    - Indicator (dropdown filtered to this product’s indicator list)
+    - Issue type (Wrong mapping / Wrong source / Missing coverage / Wrong units / Frequency mismatch)
+    - Expected source (optional dropdown)
+    - Expected indicator code (optional text)
+    - Severity (Low/Med/High)
+    - Notes
+  - “Add another issue” button
+- Dashboard/UX Feedback:
+  - Quick ratings for: Filters, Charts, Performance, Layout (1–5)
+  - Comment box
+- Event-Based Summary Feedback:
+  - Helpful? (Yes/No)
+  - Confidence rating (1–5)
+  - “What was wrong / missing?” text area
+ 
+Drawer Footer:
+- “Submit Feedback” primary button
+- “Cancel” secondary button
+- After submit: show toast “Feedback submitted” and persist to store.
+ 
+B) Data Product Summary page (existing)
+- Add a section at the bottom: **“Was this summary helpful?”**
+  - Yes/No
+  - Follow-up question: “What can we improve?” (textarea)
+  - Optional: choose affected indicators (multi-select)
+  - Submit saves feedback with type “SUMMARY_FEEDBACK”
+ 
+C) Download/Export section (existing)
+- After download link appears, show a small card:
+  - “Help us improve this data product”
+  - CTA: “Report a data issue”
+  - This opens the same Feedback Drawer but lands on “Mapping & Data Issues” tab.
+ 
+D) “My Products” page (existing)
+- For each product card: add “Feedback” quick action that opens drawer.
+ 
+E) Admin Area (existing if present; if not, create minimal Admin route)
+Create `/admin/feedback` (or match existing route conventions).
+Admin Feedback Inbox features:
+- Table of feedback submissions with columns:
+  - Timestamp
+  - Product Name
+  - Product ID
+  - User (mock name/email)
+  - Feedback Type (Overall / Mapping / UX / Summary / Event)
+  - Status (Received / In Review / Resolved)
+- Filters:
+  - By Product
+  - By Feedback Type
+  - By Status
+  - By Severity (if mapping issues exist)
+- Detail view (modal or side drawer) shows full feedback payload and issue rows.
+- Admin actions:
+  - Change status
+  - Add internal note
+  - “Mark Resolved”
+Persist status updates in the same store.
+ 
+========================
+DATA MODEL (MINIMAL)
+========================
+Implement a simple JSON schema (adapt to existing project patterns):
+ 
+Feedback object:
+{
+  "id": "fb_<uuid>",
+  "timestamp": "<ISO>",
+  "productId": "<string>",
+  "productName": "<string>",
+  "productRunId": "<string|null>",
+  "userId": "<string>",
+  "userEmail": "<string|null>",
+  "type": "OVERALL" | "MAPPING" | "UX" | "SUMMARY" | "EVENT",
+  "rating": <number|null>,
+  "tags": [ ... ],
+  "comment": "<string|null>",
+  "issues": [
+     {
+       "indicator": "<string>",
+       "issueType": "<string>",
+       "expectedSource": "<string|null>",
+       "expectedCode": "<string|null>",
+       "severity": "LOW|MED|HIGH",
+       "notes": "<string|null>"
+     }
+  ],
+  "status": "RECEIVED" | "IN_REVIEW" | "RESOLVED",
+  "adminNote": "<string|null>"
+}
+ 
+========================
+MICRO-TRANSITIONS & VISUALS
+========================
+- Right-side drawer slides in/out (CSS transition)
+- Buttons have hover + pressed states
+- Form validation with inline error messages
+- Toast notification on submit
+- Skeleton loader on Admin feedback table for 600ms fake delay
+- Empty state illustrations (simple icon + message) if no feedback exists
+ 
+========================
+NAVIGATION RULES
+========================
+- Do not break existing navigation.
+- Feedback must be accessible from product-specific contexts.
+- Admin route should be hidden unless user role is admin (mock role is fine).
+ 
+========================
+DELIVERABLES
+========================
+1) Updated wireframe pages with the new Feedback UX integrated.
+2) Mock persistence store for feedback (JSON file or local storage) + read/write helpers.
+3) Admin Feedback Inbox page with filters and status updates.
+4) Brief README section in the project on where feedback is stored and how to test it.
+ 
+Proceed to implement now by modifying the existing codebase in Replit.

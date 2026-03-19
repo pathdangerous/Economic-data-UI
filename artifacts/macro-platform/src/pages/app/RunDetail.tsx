@@ -9,6 +9,10 @@ import { MOCK_REGIONS, MOCK_INDICATORS } from "@/lib/mockData";
 import { getTopEventsForProduct, getEvidenceForEvent, EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "@/lib/eventData";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { FeedbackDrawer } from "@/components/feedback/FeedbackDrawer";
+import { ExportFeedbackCard } from "@/components/feedback/ExportFeedbackCard";
+import { MessageSquareText } from "lucide-react";
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
@@ -17,6 +21,7 @@ export default function RunDetail() {
   const runs = useScheduler(s => s.runs);
   const run = runs.find(r => r.id === params?.id);
   const { toast } = useToast();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   if (!run) {
     return (
@@ -72,6 +77,9 @@ export default function RunDetail() {
             </Button>
             <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700" onClick={() => handleDownload('xlsx')}>
               <Download className="w-4 h-4 mr-2" /> Download All
+            </Button>
+            <Button variant="outline" className="rounded-xl" onClick={() => setFeedbackOpen(true)}>
+              <MessageSquareText className="w-4 h-4 mr-2" /> Give Feedback
             </Button>
           </div>
         </div>
@@ -280,7 +288,23 @@ export default function RunDetail() {
             </CardContent>
           </Card>
         )}
+
+        <ExportFeedbackCard
+          productId={run.id}
+          productName={run.name}
+          runId={run.id}
+          indicatorIds={run.indicatorIds}
+        />
       </div>
+
+      <FeedbackDrawer
+        open={feedbackOpen}
+        onOpenChange={setFeedbackOpen}
+        productId={run.id}
+        productName={run.name}
+        runId={run.id}
+        indicatorIds={run.indicatorIds}
+      />
     </AppShell>
   );
 }

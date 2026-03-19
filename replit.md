@@ -134,4 +134,14 @@ React + Vite UI prototype for a Macro-Economic Data Product Platform. All data i
   - Wizards (CustomBuilder + TemplatePicker) have 7 steps including "Events" step for event-based analysis config
   - SubscriptionDetail: Event Impact card + chart event markers toggle (ReferenceLine)
   - RunDetail: Event-based Impact Summary section with event cards + impact table
-- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand + runs store), `src/lib/eventData.ts` (event intelligence mock data), `src/components/layout/AppShell.tsx` (sidebar layout)
+- Feedback on Data Products feature:
+  - `src/lib/feedbackStore.ts` — Zustand store with FeedbackItem type, 6 seed entries, CRUD operations (add, updateStatus, addAdminNote)
+  - `src/components/feedback/FeedbackDrawer.tsx` — Right-side Sheet with 4 tabs (Overall Rating, Data Issues, Dashboard/UX, Event Summary); star ratings, issue rows, usefulness tags
+  - `src/components/feedback/SummaryFeedback.tsx` — Inline "Was this helpful?" Yes/No with follow-up textarea and indicator selection
+  - `src/components/feedback/ExportFeedbackCard.tsx` — Post-download card with "Report a data issue" CTA opening drawer on MAPPING tab
+  - `/app/admin/feedback` — Admin Feedback Inbox with table, filters (type/status/product), detail drawer, status updates, admin notes; admin-only route (AdminRoute checks role)
+  - SubscriptionDetail: "Give Feedback" button + SummaryFeedback inline component at bottom
+  - RunDetail: "Give Feedback" button + ExportFeedbackCard after downloads
+  - Products: Feedback quick-action icon per product card
+  - AppShell: "Admin" section in sidebar with "Feedback Inbox" link (shown only for admin role)
+- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand + runs store), `src/lib/eventData.ts` (event intelligence mock data), `src/lib/feedbackStore.ts` (feedback zustand store), `src/components/layout/AppShell.tsx` (sidebar layout)

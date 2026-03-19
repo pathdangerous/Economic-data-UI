@@ -19,6 +19,9 @@ import { MOCK_REGIONS, MOCK_INDICATORS } from "@/lib/mockData";
 import { getTopEventsForProduct, getEvidenceForEvent, EVENT_TYPE_LABELS, EVENT_TYPE_COLORS } from "@/lib/eventData";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { FeedbackDrawer } from "@/components/feedback/FeedbackDrawer";
+import { SummaryFeedback } from "@/components/feedback/SummaryFeedback";
+import { MessageSquareText } from "lucide-react";
 
 const STATUS_STYLES: Record<string, { bg: string; icon: any }> = {
   fresh: { bg: 'bg-emerald-100 text-emerald-700', icon: CheckCircle },
@@ -60,6 +63,7 @@ export default function SubscriptionDetail() {
   const { toast } = useToast();
   const [checking, setChecking] = useState(false);
   const [showEventMarkers, setShowEventMarkers] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const topEvents = sub ? getTopEventsForProduct(sub.regions, sub.indicatorIds, 3) : [];
 
   if (!sub) {
@@ -112,6 +116,9 @@ export default function SubscriptionDetail() {
             </Button>
             <Button variant="outline" size="sm">
               <FileJson className="mr-2 w-4 h-4" /> JSON
+            </Button>
+            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setFeedbackOpen(true)}>
+              <MessageSquareText className="mr-2 w-4 h-4" /> Give Feedback
             </Button>
           </div>
         </div>
@@ -367,7 +374,21 @@ export default function SubscriptionDetail() {
             </div>
           </CardContent>
         </Card>
+
+        <SummaryFeedback
+          productId={sub.id}
+          productName={sub.name}
+          indicatorIds={sub.indicatorIds}
+        />
       </div>
+
+      <FeedbackDrawer
+        open={feedbackOpen}
+        onOpenChange={setFeedbackOpen}
+        productId={sub.id}
+        productName={sub.name}
+        indicatorIds={sub.indicatorIds}
+      />
     </AppShell>
   );
 }

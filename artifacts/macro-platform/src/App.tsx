@@ -26,6 +26,7 @@ import History from "@/pages/app/History";
 import Feedback from "@/pages/app/Feedback";
 import Requests from "@/pages/app/Requests";
 import Settings from "@/pages/app/Settings";
+import AdminFeedbackInbox from "@/pages/app/AdminFeedbackInbox";
 import EventFeed from "@/pages/app/events/EventFeed";
 import EventLibrary from "@/pages/app/events/EventLibrary";
 import EventDetail from "@/pages/app/events/EventDetail";
@@ -45,6 +46,17 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   const { isAuthenticated } = useAuth();
   if (!isAuthenticated) {
     return <Redirect to="/auth/login" />;
+  }
+  return <Component />;
+}
+
+function AdminRoute({ component: Component }: { component: React.ComponentType<any> }) {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) {
+    return <Redirect to="/auth/login" />;
+  }
+  if (user?.role !== 'admin') {
+    return <Redirect to="/app" />;
   }
   return <Component />;
 }
@@ -76,6 +88,7 @@ function Router() {
       <Route path="/app/dashboards">{() => <ProtectedRoute component={DashboardsHub} />}</Route>
       <Route path="/app/history">{() => <ProtectedRoute component={History} />}</Route>
       <Route path="/app/feedback">{() => <ProtectedRoute component={Feedback} />}</Route>
+      <Route path="/app/admin/feedback">{() => <AdminRoute component={AdminFeedbackInbox} />}</Route>
       <Route path="/app/requests">{() => <ProtectedRoute component={Requests} />}</Route>
       <Route path="/app/settings">{() => <ProtectedRoute component={Settings} />}</Route>
       <Route component={NotFound} />
