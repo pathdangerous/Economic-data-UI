@@ -153,7 +153,7 @@ export default function KycWizard() {
                     </div>
                     <h2 className="text-2xl font-bold font-display">Ready to Submit</h2>
                     <p className="text-slate-500 max-w-md">
-                      Your profile information is complete. Upon submission, our compliance team will review your application (usually within 24 hours). You'll have limited 'Free Tier' access in the meantime.
+                      Your profile information is complete. Upon submission, our compliance team will review your application (usually within 24 hours). You'll have read-only access in the meantime.
                     </p>
                   </div>
                 )}

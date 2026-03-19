@@ -155,7 +155,7 @@ export default function CreateProduct() {
                       </div>
                       <div className="space-y-2 md:col-span-2 mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
                         <p className="text-sm text-amber-800 font-medium">Note on historical data:</p>
-                        <p className="text-xs text-amber-700/80 mt-1">Free tier is limited to trailing 5 years. Upgrade to access data back to 1980.</p>
+                        <p className="text-xs text-amber-700/80 mt-1">Data availability varies by source. Most indicators have 5+ years of history. Some sources support data back to 1980.</p>
                       </div>
                     </div>
                   </div>

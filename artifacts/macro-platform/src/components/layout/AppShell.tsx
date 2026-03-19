@@ -1,21 +1,23 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  LayoutDashboard, 
-  Database, 
-  PlusCircle, 
-  MessageSquare, 
-  BarChart3, 
-  History, 
-  MessageCircle, 
-  GitPullRequest, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Database,
+  PlusCircle,
+  MessageSquare,
+  BarChart3,
+  History,
+  MessageCircle,
+  GitPullRequest,
+  Settings,
   Menu,
   Bell,
   Search,
   LogOut,
-  ChevronLeft
+  ChevronLeft,
+  Radio,
+  BookOpen
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -35,7 +37,8 @@ const NAV_ITEMS = [
   { name: "Overview", href: "/app", icon: LayoutDashboard },
   { name: "Dashboards", href: "/app/dashboards", icon: BarChart3 },
   { name: "My Products", href: "/app/products", icon: Database },
-  { name: "Subscriptions", href: "/app/subscriptions", icon: Database },
+  { name: "Catalog", href: "/app/catalog", icon: BookOpen },
+  { name: "Tracked Dashboards", href: "/app/subscriptions", icon: Radio },
   { name: "Create Product", href: "/app/create", icon: PlusCircle, highlight: true },
   { name: "AI Chat", href: "/app/chat", icon: MessageSquare },
   { name: "History", href: "/app/history", icon: History },
@@ -48,9 +51,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  // If not logged in, just render children (like for landing page/auth)
-  // Actually, AppShell is only used inside authenticated routes.
-  
   const handleLogout = () => {
     logout();
     setLocation("/");
@@ -58,7 +58,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-slate-50 flex overflow-hidden">
-      {/* Sidebar */}
       <AnimatePresence mode="wait">
         {sidebarOpen && (
           <motion.aside
@@ -83,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="text-sm font-bold text-slate-900 truncate">{user?.org}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <Badge variant="secondary" className="bg-indigo-100 text-indigo-700 hover:bg-indigo-100 text-[10px]">
-                    {user?.tier} Plan
+                    {user?.role}
                   </Badge>
                   {user?.kycStatus === 'approved' && (
                     <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-200">
@@ -101,8 +100,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link key={item.name} href={item.href}>
                     <span className={`
                       flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer
-                      ${isActive 
-                        ? "bg-indigo-50 text-primary" 
+                      ${isActive
+                        ? "bg-indigo-50 text-primary"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}
                       ${item.highlight ? "mt-4 mb-2 bg-indigo-600 text-white hover:bg-indigo-700 hover:text-white shadow-md shadow-indigo-200" : ""}
                     `}>
@@ -126,9 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0">
-        {/* Topbar */}
         <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/60 flex items-center justify-between px-4 lg:px-8 z-10 sticky top-0">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)} className="hidden md:flex text-slate-500">
@@ -137,11 +134,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon" className="md:hidden text-slate-500">
               <Menu className="w-5 h-5" />
             </Button>
-            
+
             <div className="relative hidden md:block w-64 lg:w-96">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <Input 
-                placeholder="Search indicators, products, models..." 
+              <Input
+                placeholder="Search indicators, products, models..."
                 className="pl-9 bg-slate-50/50 border-slate-200 focus-visible:ring-primary/20 rounded-full h-9"
               />
             </div>
@@ -184,7 +181,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Page Content */}
         <div className="flex-1 overflow-auto">
           <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto">
             <AnimatePresence mode="wait">

@@ -16,7 +16,6 @@ export const useAuth = create<AuthState>((set) => ({
   isLoading: false,
   login: async () => {
     set({ isLoading: true });
-    // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 800));
     set({ user: mockUser, isAuthenticated: true, isLoading: false });
   },

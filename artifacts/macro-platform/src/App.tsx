@@ -11,7 +11,9 @@ import Register from "@/pages/auth/Register";
 import KycWizard from "@/pages/auth/Kyc";
 import Dashboard from "@/pages/app/Dashboard";
 import Products from "@/pages/app/Products";
+import Catalog from "@/pages/app/Catalog";
 import Subscriptions from "@/pages/app/Subscriptions";
+import SubscriptionDetail from "@/pages/app/SubscriptionDetail";
 import CreateProduct from "@/pages/app/CreateProduct";
 import ProductDetail from "@/pages/app/ProductDetail";
 import Chat from "@/pages/app/Chat";
@@ -47,7 +49,9 @@ function Router() {
       <Route path="/auth/kyc" component={KycWizard} />
       <Route path="/app">{() => <ProtectedRoute component={Dashboard} />}</Route>
       <Route path="/app/products">{() => <ProtectedRoute component={Products} />}</Route>
+      <Route path="/app/catalog">{() => <ProtectedRoute component={Catalog} />}</Route>
       <Route path="/app/subscriptions">{() => <ProtectedRoute component={Subscriptions} />}</Route>
+      <Route path="/app/subscriptions/:id">{() => <ProtectedRoute component={SubscriptionDetail} />}</Route>
       <Route path="/app/create">{() => <ProtectedRoute component={CreateProduct} />}</Route>
       <Route path="/app/products/:id">{() => <ProtectedRoute component={ProductDetail} />}</Route>
       <Route path="/app/chat">{() => <ProtectedRoute component={Chat} />}</Route>

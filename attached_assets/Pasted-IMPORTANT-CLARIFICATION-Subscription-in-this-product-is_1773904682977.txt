@@ -1,0 +1,85 @@
+IMPORTANT CLARIFICATION: "Subscription" in this product is NOT a paid plan.
+"Subscribe" means: user follows a data product so its dashboard automatically refreshes whenever the selected data source(s) update.
+ 
+REMOVE/REPLACE THESE CONCEPTS:
+- Remove pricing, payment, Free/Pro/Enterprise as “paid tiers”.
+- You may keep roles (viewer/analyst/admin) and KYC access control, but do not treat subscription as paid.
+ 
+RENAME FEATURE #2:
+2) Data Product Subscription → "Tracked Dashboards (Auto-Updating Subscriptions)"
+ 
+NEW IA / ROUTES (replace old subscription marketplace flow):
+- /app/catalog           (Browse available data products/templates)
+- /app/subscriptions     (User’s subscribed/tracked dashboards list)
+- /app/subscriptions/[id] (Subscribed dashboard detail, auto-updating)
+ 
+DATA PRODUCT CATALOG BEHAVIOR:
+- Show a catalog of “Data Product Templates” (GDP pack, Inflation pack, Labor pack, External sector pack, Fiscal pack, Financial conditions pack)
+- Each template shows:
+  - Included indicators
+  - Supported sources (WB/IMF/FRED/UNData)
+  - Typical update frequency (monthly/quarterly/daily)
+  - Coverage notes
+- CTA: "Subscribe (Track Dashboard)" → opens a modal/wizard to configure:
+  1) Region(s)
+  2) Indicator subset (optional)
+  3) Date range policy: Rolling (e.g., last 5Y) OR Fixed (start/end)
+  4) Source preference:
+     - Auto-select best source per indicator OR lock to a single source where possible
+     - Show fallback sources
+  5) Refresh policy:
+     - Poll cadence (e.g., every 6h / daily / weekly) [mock selection]
+     - “Refresh on release” toggle (UI only; explain some sources support scheduled releases)
+  6) Alerts:
+     - In-app notifications toggle
+     - Email alerts toggle (placeholder)
+- On confirm: create a "subscription" record and route to /app/subscriptions/[id]
+ 
+AUTO-UPDATE SIMULATION (must implement in prototype):
+Because this is a wireframe prototype without real cron jobs:
+- Implement a mocked scheduler service in /lib/scheduler.ts that:
+  - Tracks subscriptions
+  - Simulates periodic checks using setInterval or a “Run Update Cycle” button
+  - When a subscription is “checked”, randomly decides if “new data arrived” and if so:
+    - Adds a new time period value OR revises last value slightly
+    - Updates subscription.last_updated_at
+    - Appends an entry to subscription.update_log with:
+      timestamp, source, indicators_updated count, type (NEW_DATA / REVISION), message
+- UI must show:
+  - “Last checked”
+  - “Last updated”
+  - “Next scheduled check”
+  - Update log timeline (most recent first)
+  - Badge “Fresh / Updating / Stale”
+  - Button: “Check now” (manual refresh) with loading + toast
+  - Toggle: “Auto refresh enabled” (mock)
+ 
+SUBSCRIPTIONS LIST PAGE (/app/subscriptions):
+- Table/cards listing each subscribed dashboard with:
+  - Name, region(s), indicator count, sources, refresh policy
+  - Last updated, status
+  - Quick actions: Open, Check now, Edit config, Pause
+- Include filters: region, source, status, updated recently
+ 
+SUBSCRIPTION DETAIL PAGE (/app/subscriptions/[id]):
+This is the main “always-updated dashboard” page:
+- Download links (CSV/JSON) based on latest stored dataset (mock)
+- Chart section:
+  - multi-line time series
+  - filters: indicator, source, frequency
+- “Data freshness” card:
+  - last checked, last updated, next check, update status
+- “Update log” panel:
+  - timeline of updates
+  - show what changed (new month added, revisions, source switch)
+- “Provenance per indicator” table:
+  indicator → chosen source → fallback source → confidence → last updated
+ 
+EDIT SUBSCRIPTION CONFIG:
+- Allow user to edit:
+  region(s), indicators, date policy, source preference, refresh policy, alerts
+- Save changes and show toast and log entry "CONFIG_UPDATED"
+ 
+KEEP THE CREATE DATA PRODUCT FLOW:
+You can still keep /app/create for one-off generation,
+but "Subscribe" must create an ongoing tracked dashboard with refresh behavior.

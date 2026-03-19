@@ -97,15 +97,20 @@ Utility scripts package. Each script is a `.ts` file in `src/` with a correspond
 
 ### `artifacts/macro-platform` (`@workspace/macro-platform`)
 
-React + Vite UI prototype for a Macro-Economic Data Product Platform. All data is mocked (no real backend). Uses wouter for routing, zustand for auth state, @tanstack/react-query, recharts, framer-motion, react-hook-form, lucide-react.
+React + Vite UI prototype for a Macro-Economic Data Product Platform. All data is mocked (no real backend). Uses wouter for routing, zustand for auth/scheduler state, @tanstack/react-query, recharts, framer-motion, react-hook-form, lucide-react.
 
 - Preview path: `/` (root)
-- Auth starts pre-authenticated with a mock Enterprise user (Eleanor Sterling)
+- Auth starts pre-authenticated with a mock admin user (Eleanor Sterling)
+- "Subscription" means tracking a data product for auto-updating dashboards (NOT paid plans)
+- Mock scheduler (`src/lib/scheduler.ts`) simulates data refresh cycles with zustand store
 - Pages:
   - `/` — Marketing landing page
   - `/auth/login`, `/auth/register`, `/auth/kyc` — Auth flow with KYC wizard
-  - `/app` — Dashboard overview with stats, recent products, subscriptions
-  - `/app/subscriptions` — Data marketplace
+  - `/app` — Dashboard overview with stats, recent products, tracked dashboards
+  - `/app/products` — My data products list
+  - `/app/catalog` — Data product template catalog (GDP, Inflation, Labor, External, Fiscal, Financial packs)
+  - `/app/subscriptions` — Tracked dashboards list with filters, status badges, check/pause actions
+  - `/app/subscriptions/:id` — Subscription detail: time series chart, data freshness card, update log timeline, provenance table, config section
   - `/app/create` — Multi-step data product creation wizard
   - `/app/products/:id` — Product detail with metrics and time series
   - `/app/chat` — AI chat interface
@@ -114,4 +119,4 @@ React + Vite UI prototype for a Macro-Economic Data Product Platform. All data i
   - `/app/feedback` — Feedback submission
   - `/app/requests` — Dataset requests
   - `/app/settings` — Account settings with KYC status, profile, API keys
-- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data), `src/components/layout/AppShell.tsx` (sidebar layout)
+- Key files: `src/App.tsx` (router), `src/hooks/use-auth.ts` (zustand store), `src/hooks/use-api.ts` (mock data hooks), `src/lib/mockData.ts` (mock data + types), `src/lib/scheduler.ts` (mock scheduler with zustand), `src/components/layout/AppShell.tsx` (sidebar layout)

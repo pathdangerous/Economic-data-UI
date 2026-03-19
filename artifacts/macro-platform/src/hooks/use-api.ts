@@ -1,15 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  MOCK_PRODUCTS, 
-  MOCK_REGIONS, 
-  MOCK_INDICATORS, 
+import {
+  MOCK_PRODUCTS,
+  MOCK_REGIONS,
+  MOCK_INDICATORS,
   MOCK_SOURCES,
-  MOCK_SUBSCRIPTIONS,
+  MOCK_CATALOG,
   MOCK_CHART_DATA,
   MOCK_CHAT_HISTORY
 } from '@/lib/mockData';
 
-// Simulated delay to make UI feel real
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export function useProducts() {
@@ -58,12 +57,12 @@ export function useMetadata() {
   });
 }
 
-export function useSubscriptions() {
+export function useCatalog() {
   return useQuery({
-    queryKey: ['subscriptions'],
+    queryKey: ['catalog'],
     queryFn: async () => {
-      await delay(700);
-      return MOCK_SUBSCRIPTIONS;
+      await delay(500);
+      return MOCK_CATALOG;
     }
   });
 }
@@ -82,7 +81,7 @@ export function useCreateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: any) => {
-      await delay(2000); // Longer delay to simulate data generation job
+      await delay(2000);
       const newProduct = {
         id: `prod_${Math.random().toString(36).substr(2, 9)}`,
         name: data.name || 'New Custom Data Product',

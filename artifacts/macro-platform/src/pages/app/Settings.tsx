@@ -14,7 +14,7 @@ export default function Settings() {
       <div className="max-w-4xl mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold font-display text-slate-900">Account Settings</h1>
-          <p className="text-slate-500 mt-1">Manage your profile, security, and billing.</p>
+          <p className="text-slate-500 mt-1">Manage your profile, security, and organization.</p>
         </div>
 
         <div className="grid md:grid-cols-4 gap-8">
@@ -22,7 +22,7 @@ export default function Settings() {
             <button className="w-full text-left px-4 py-2 rounded-xl bg-indigo-50 text-primary font-medium text-sm">Profile</button>
             <button className="w-full text-left px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium">Security</button>
             <button className="w-full text-left px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium">Organization</button>
-            <button className="w-full text-left px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium">Billing</button>
+            <button className="w-full text-left px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium">Notifications</button>
           </div>
 
           <div className="md:col-span-3 space-y-6">
