@@ -6,3 +6,9 @@ id = "BAL8numONOmhx92fF4Ne4"
 uri = "file://docs/database-schemas.md"
 type = "text"
 title = "Database Schema Reference (Updated with Auth)"
+
+[[outputs]]
+id = "zPYyRRViazNWDgP2QQqyd"
+uri = "file://macro-platform-app.tar.gz"
+type = "unspecified"
+title = "Macro-Economic Data Platform (Full App Archive)"
