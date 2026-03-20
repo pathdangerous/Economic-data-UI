@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "BAL8numONOmhx92fF4Ne4"
+uri = "file://docs/database-schemas.md"
+type = "text"
+title = "Database Schema Reference"
