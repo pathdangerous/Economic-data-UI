@@ -19,7 +19,7 @@ This document describes the recommended PostgreSQL database schemas for the Macr
 
 ---
 
-## 1. Users & Authentication
+## 1. Users, Authentication & Registration
 
 ### `users`
 
@@ -30,10 +30,15 @@ Core user accounts with role-based access and KYC verification status.
 | id | text | PRIMARY KEY | e.g. `usr_123` |
 | name | text | NOT NULL | Full display name |
 | email | text | NOT NULL, UNIQUE | Login identifier |
+| password_hash | text | NOT NULL | Bcrypt/argon2 hashed password (never store plaintext) |
 | role | text | NOT NULL, DEFAULT `'viewer'` | One of: `viewer`, `analyst`, `admin` |
 | org | text | NOT NULL | Organization name |
 | kyc_status | text | NOT NULL, DEFAULT `'none'` | One of: `pending`, `approved`, `rejected`, `none` |
+| email_verified | boolean | NOT NULL, DEFAULT false | Set to true after email verification |
+| is_active | boolean | NOT NULL, DEFAULT true | Soft-disable account without deleting |
+| last_login_at | timestamp | | Updated on each successful login |
 | created_at | timestamp | NOT NULL, DEFAULT now() | |
+| updated_at | timestamp | NOT NULL, DEFAULT now() | |
 
 **Indexes:** `UNIQUE(email)`
 
@@ -41,6 +46,100 @@ Core user accounts with role-based access and KYC verification status.
 - `viewer` — Read-only access to dashboards and exports
 - `analyst` — Can create and manage data products, subscriptions, and runs
 - `admin` — Full access including the Feedback Inbox and system configuration
+
+### `email_verification_tokens`
+
+Tokens sent via email to verify a user's email address during registration.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | serial | PRIMARY KEY | |
+| user_id | text | NOT NULL, FK → `users(id)` ON DELETE CASCADE | |
+| token | text | NOT NULL, UNIQUE | Cryptographically random token |
+| expires_at | timestamp | NOT NULL | Typically 24 hours after creation |
+| used_at | timestamp | | Set when the user clicks the link |
+| created_at | timestamp | NOT NULL, DEFAULT now() | |
+
+**Indexes:** `UNIQUE(token)`, `INDEX(user_id)`
+
+**Flow:** Registration creates a user with `email_verified = false`, generates a token, and sends an email. Clicking the link marks the token as used and sets `email_verified = true`.
+
+### `password_reset_tokens`
+
+Tokens for the "Forgot Password" flow.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | serial | PRIMARY KEY | |
+| user_id | text | NOT NULL, FK → `users(id)` ON DELETE CASCADE | |
+| token | text | NOT NULL, UNIQUE | Cryptographically random token |
+| expires_at | timestamp | NOT NULL | Typically 1 hour after creation |
+| used_at | timestamp | | Set when the user resets their password |
+| created_at | timestamp | NOT NULL, DEFAULT now() | |
+
+**Indexes:** `UNIQUE(token)`, `INDEX(user_id)`
+
+**Flow:** User requests a password reset → token is generated and emailed → user clicks link and enters new password → `password_hash` is updated and token marked as used.
+
+### `sessions`
+
+Server-side session tracking for authenticated users.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | text | PRIMARY KEY | Session ID (stored in HTTP-only cookie) |
+| user_id | text | NOT NULL, FK → `users(id)` ON DELETE CASCADE | |
+| ip_address | text | | IP at time of login |
+| user_agent | text | | Browser/client identifier |
+| expires_at | timestamp | NOT NULL | Session expiry (e.g. 7 days from login) |
+| created_at | timestamp | NOT NULL, DEFAULT now() | |
+
+**Indexes:** `INDEX(user_id)`, `INDEX(expires_at)`
+
+**Notes:**
+- A periodic cleanup job should delete rows where `expires_at < now()`.
+- Logging out deletes the session row (immediate invalidation).
+- Admins can view/revoke active sessions for any user.
+
+### `login_attempts`
+
+Rate-limiting and audit trail for login activity.
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | serial | PRIMARY KEY | |
+| email | text | NOT NULL | Email used in the attempt (may not match a real user) |
+| ip_address | text | NOT NULL | |
+| success | boolean | NOT NULL | Whether login succeeded |
+| failure_reason | text | | e.g. `invalid_password`, `account_disabled`, `email_not_verified` |
+| created_at | timestamp | NOT NULL, DEFAULT now() | |
+
+**Indexes:** `INDEX(email, created_at DESC)`, `INDEX(ip_address, created_at DESC)`
+
+**Usage:**
+- Query recent failed attempts by email or IP to enforce lockout policies (e.g. 5 failed attempts in 15 minutes → temporary lockout).
+- Provides an audit log for security reviews.
+
+### `invitations`
+
+Organization-level user invitations (admin invites a colleague).
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| id | serial | PRIMARY KEY | |
+| email | text | NOT NULL | Invitee's email |
+| org | text | NOT NULL | Organization they're being invited to |
+| role | text | NOT NULL, DEFAULT `'viewer'` | Pre-assigned role |
+| invited_by | text | NOT NULL, FK → `users(id)` | Admin who sent the invite |
+| token | text | NOT NULL, UNIQUE | Invitation link token |
+| status | text | NOT NULL, DEFAULT `'pending'` | `pending`, `accepted`, `expired`, `revoked` |
+| expires_at | timestamp | NOT NULL | Typically 7 days |
+| accepted_at | timestamp | | When the invitee registered |
+| created_at | timestamp | NOT NULL, DEFAULT now() | |
+
+**Indexes:** `UNIQUE(token)`, `INDEX(email)`, `INDEX(org)`
+
+**Flow:** Admin sends invitation → invitee receives email with link → clicking it pre-fills registration with org and role → on registration, invitation status changes to `accepted`.
 
 ---
 
@@ -527,7 +626,7 @@ AI Chat history metadata.
 
 | Group | Tables | Purpose |
 |---|---|---|
-| Users | 1 | Authentication, roles, KYC |
+| Users & Auth | 6 | Accounts, password hashing, email verification, password reset, sessions, login attempts, invitations |
 | Reference Data | 3 | Regions, indicators, data sources |
 | Catalog | 3 | Pre-built templates with indicator/source mappings |
 | Products | 4 | User-created data products with metrics |
@@ -537,14 +636,20 @@ AI Chat history metadata.
 | Events | 8 | Event intelligence, predictions, evidence, agent monitoring |
 | Feedback | 2 | User feedback and data issue reporting |
 | Misc | 1 | AI chat session metadata |
-| **Total** | **~34** | |
+| **Total** | **~39** | |
 
 ---
 
 ## Entity Relationship Overview
 
 ```
-users ──┬── products ──── product_indicators ──── indicators
+users ──┬── email_verification_tokens
+        ├── password_reset_tokens
+        ├── sessions
+        ├── login_attempts (by email)
+        ├── invitations (invited_by)
+        │
+        ├── products ──── product_indicators ──── indicators
         │                 product_regions ──────── regions
         │                 product_metrics
         │
