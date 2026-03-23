@@ -12,3 +12,9 @@ id = "zPYyRRViazNWDgP2QQqyd"
 uri = "file://macro-platform-app.tar.gz"
 type = "unspecified"
 title = "Macro-Economic Data Platform (Full App Archive)"
+
+[[outputs]]
+id = "YBOXGXHYs4WYQZ07svc4T"
+uri = "file://docs/activity-and-flow-diagrams.md"
+type = "text"
+title = "Activity & Flow Diagrams"
