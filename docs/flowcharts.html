@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro-Economic Data Platform — Flowcharts</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f8f9fb;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #fff;
+      padding: 48px 40px;
+      text-align: center;
+    }
+    .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
+    .header p { font-size: 1.1rem; opacity: 0.85; }
+    .toc {
+      max-width: 900px;
+      margin: 32px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 40px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .toc h2 { font-size: 1.3rem; margin-bottom: 16px; color: #0f3460; }
+    .toc ol { padding-left: 24px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a { color: #0f3460; text-decoration: none; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+    .diagram-section {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      page-break-inside: avoid;
+    }
+    .diagram-section h2 {
+      font-size: 1.5rem;
+      color: #0f3460;
+      margin-bottom: 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e8ecf1;
+    }
+    .diagram-section .desc {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 16px 0;
+    }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .legend {
+      max-width: 900px;
+      margin: 40px auto 60px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 40px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .legend h2 { font-size: 1.3rem; margin-bottom: 16px; color: #0f3460; }
+    .legend table { width: 100%; border-collapse: collapse; }
+    .legend th, .legend td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eee; }
+    .legend th { font-weight: 600; color: #333; }
+    @media print {
+      body { background: #fff; }
+      .diagram-section { box-shadow: none; border: 1px solid #ddd; }
+      .header { background: #1a1a2e; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Macro-Economic Data Platform</h1>
+  <p>Activity & Flow Diagrams</p>
+</div>
+
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#flow1">High-Level Application Flow</a></li>
+    <li><a href="#flow2">Registration & Onboarding Flow</a></li>
+    <li><a href="#flow3">Login & Authentication Flow</a></li>
+    <li><a href="#flow4">KYC Verification Flow</a></li>
+    <li><a href="#flow5">Data Product Creation — Template-Based</a></li>
+    <li><a href="#flow6">Data Product Creation — Custom Builder</a></li>
+    <li><a href="#flow7">Subscription (Tracked Dashboard) Lifecycle</a></li>
+    <li><a href="#flow8">One-off Export (Run) Flow</a></li>
+    <li><a href="#flow9">Event Intelligence Flow</a></li>
+    <li><a href="#flow10">Feedback Submission Flow</a></li>
+    <li><a href="#flow11">Admin Feedback Management Flow</a></li>
+    <li><a href="#flow12">Navigation Sitemap</a></li>
+  </ol>
+</div>
+
+<!-- 1 -->
+<div class="diagram-section" id="flow1">
+  <h2>1. High-Level Application Flow</h2>
+  <p class="desc">Overview of how a user moves through the entire platform from first visit to active usage.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Landing Page]) --> B{Has Account?}
+    B -->|No| C[Register]
+    C --> D[Email Verification]
+    D --> E[KYC Wizard]
+    B -->|Yes| F[Login]
+    F --> G{KYC Approved?}
+    E --> G
+    G -->|No| H[KYC Pending / Rejected]
+    G -->|Yes| I([Dashboard Overview])
+
+    I --> J[Browse Catalog]
+    I --> K[My Products]
+    I --> L[Tracked Dashboards]
+    I --> M[Event Intelligence]
+    I --> N[AI Chat]
+    I --> O[History]
+
+    J --> P{Create Product}
+    K --> P
+    P --> Q[Template-Based Wizard]
+    P --> R[Custom Builder Wizard]
+
+    Q --> S{Output Type?}
+    R --> S
+    S -->|Subscribe| T[Tracked Dashboard]
+    S -->|One-off Export| U[Run Detail / Download]
+
+    T --> V[Monitor & Auto-Refresh]
+    V --> W[Give Feedback]
+    U --> W
+
+    W --> X([Admin Reviews Feedback])
+
+    style A fill:#e3f2fd,stroke:#1565c0,color:#1a1a2e
+    style I fill:#e8f5e9,stroke:#2e7d32,color:#1a1a2e
+    style X fill:#fff3e0,stroke:#e65100,color:#1a1a2e
+  </pre>
+</div>
+
+<!-- 2 -->
+<div class="diagram-section" id="flow2">
+  <h2>2. Registration & Onboarding Flow</h2>
+  <p class="desc">Complete user registration journey from landing page through email verification to KYC.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Landing Page]) --> B[Click Get Started]
+    B --> C[Registration Form]
+    C --> C1[Enter Name]
+    C1 --> C2[Enter Email]
+    C2 --> C3[Enter Password]
+    C3 --> C4[Select Organization]
+    C4 --> D[Submit Registration]
+
+    D --> E{Validation OK?}
+    E -->|No| F[Show Errors]
+    F --> C
+    E -->|Yes| G[Create User Account]
+    G --> H[Generate Verification Token]
+    H --> I[Send Verification Email]
+    I --> J[Show Check Your Email Page]
+
+    J --> K[User Clicks Email Link]
+    K --> L{Token Valid?}
+    L -->|No| M[Show Error / Resend Link]
+    M --> J
+    L -->|Yes| N[Mark Email Verified]
+    N --> O([Redirect to KYC Wizard])
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style O fill:#e8f5e9,stroke:#2e7d32
+    style F fill:#ffebee,stroke:#c62828
+    style M fill:#ffebee,stroke:#c62828
+  </pre>
+</div>
+
+<!-- 3 -->
+<div class="diagram-section" id="flow3">
+  <h2>3. Login & Authentication Flow</h2>
+  <p class="desc">Credential validation with account checks, rate limiting, and session creation.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Login Page]) --> B[Enter Email & Password]
+    B --> C[Submit]
+
+    C --> D{Account Exists?}
+    D -->|No| E[Invalid Credentials]
+    E --> A
+
+    D -->|Yes| F{Account Active?}
+    F -->|No| G[Account Disabled]
+    G --> A
+
+    F -->|Yes| H{Email Verified?}
+    H -->|No| I[Please Verify Email]
+    I --> A
+
+    H -->|Yes| J{Password Correct?}
+    J -->|No| K[Log Failed Attempt]
+    K --> L{Too Many Failures?}
+    L -->|Yes| M[Temporary Lockout]
+    M --> A
+    L -->|No| E
+
+    J -->|Yes| N[Create Session]
+    N --> O[Update last_login_at]
+    O --> P{KYC Approved?}
+    P -->|No| Q[Redirect to KYC]
+    P -->|Yes| R([Redirect to Dashboard])
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style R fill:#e8f5e9,stroke:#2e7d32
+    style E fill:#ffebee,stroke:#c62828
+    style G fill:#ffebee,stroke:#c62828
+    style M fill:#ffebee,stroke:#c62828
+  </pre>
+</div>
+
+<!-- 4 -->
+<div class="diagram-section" id="flow4">
+  <h2>4. KYC Verification Flow</h2>
+  <p class="desc">Four-step identity, organization, and compliance verification wizard.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([KYC Wizard Start]) --> B["Step 1: Identity"]
+    B --> B1[Enter Nationality]
+    B1 --> B2[Enter Country of Residence]
+    B2 --> B3[Enter LinkedIn URL]
+    B3 --> C["Step 2: Organization"]
+
+    C --> C1[Enter Legal Entity Name]
+    C1 --> C2[Select Entity Type]
+    C2 --> C3[Enter AUM Size]
+    C3 --> D["Step 3: Compliance"]
+
+    D --> D1[AML Attestation]
+    D1 --> D2[Internal Use Attestation]
+    D2 --> D3[Terms Agreement]
+    D3 --> E["Step 4: Review"]
+
+    E --> F[Review All Information]
+    F --> G[Submit KYC Application]
+
+    G --> H{Admin Review}
+    H -->|Approved| I["kyc_status = approved"]
+    I --> J([Full Platform Access])
+    H -->|Rejected| K["kyc_status = rejected"]
+    K --> L[Limited Access / Resubmit]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style J fill:#e8f5e9,stroke:#2e7d32
+    style L fill:#fff3e0,stroke:#e65100
+    style B fill:#e3f2fd,stroke:#1565c0
+    style C fill:#e3f2fd,stroke:#1565c0
+    style D fill:#e3f2fd,stroke:#1565c0
+    style E fill:#e3f2fd,stroke:#1565c0
+  </pre>
+</div>
+
+<!-- 5 -->
+<div class="diagram-section" id="flow5">
+  <h2>5. Data Product Creation — Template-Based</h2>
+  <p class="desc">Selecting a pre-built template from the catalog and configuring it through the 7-step wizard.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([New Data Product]) --> B[Choose Template-Based]
+    B --> C[Browse Template Catalog]
+    C --> C1[Filter by Category]
+    C1 --> C2["GDP / Inflation / Labor / External / Fiscal / Financial"]
+    C2 --> D[Select Template]
+
+    D --> E["Step 1: Regions — Pre-filled, Adjustable"]
+    E --> F["Step 2: Indicators — Pre-filled, Adjustable"]
+    F --> G["Step 3: Date Range"]
+    G --> G1{Rolling or Fixed?}
+    G1 -->|Rolling| G2["Set Window (e.g. 5Y)"]
+    G1 -->|Fixed| G3[Set Start & End Dates]
+    G2 --> H
+    G3 --> H
+
+    H["Step 4: Events"] --> H1{Enable Event Analysis?}
+    H1 -->|Yes| H2[Configure Event Types]
+    H1 -->|No| I
+    H2 --> I
+
+    I["Step 5: Sources"] --> I1["Auto or Locked Preference"]
+    I1 --> J["Step 6: Output Type"]
+
+    J --> J1{Subscribe or One-off?}
+    J1 -->|Subscribe| K[Set Refresh Cadence & Alerts]
+    K --> L
+    J1 -->|One-off| L
+
+    L["Step 7: Review"] --> M[Generate Product]
+
+    M --> N{Output Type?}
+    N -->|Subscribe| O([Subscription Detail])
+    N -->|One-off| P([Run Detail])
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style O fill:#e8f5e9,stroke:#2e7d32
+    style P fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 6 -->
+<div class="diagram-section" id="flow6">
+  <h2>6. Data Product Creation — Custom Builder</h2>
+  <p class="desc">Building a data product from scratch with full control over all configuration options.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([New Data Product]) --> B[Choose Custom Build]
+    B --> C["Step 1: Regions — G7, BRICS+, Countries"]
+    C --> D["Step 2: Indicators — Browse by Category, Multi-select"]
+
+    D --> E["Step 3: Date Range"]
+    E --> E1{Rolling or Fixed?}
+    E1 -->|Rolling| E2["Set Window (1Y - 10Y)"]
+    E1 -->|Fixed| E3[Pick Start & End Dates]
+    E2 --> F
+    E3 --> F
+
+    F["Step 4: Events"] --> F1{Enable Event Analysis?}
+    F1 -->|Yes| F2[Select Event Types to Monitor]
+    F2 --> F3[Set Impact Regions]
+    F1 -->|No| G
+    F3 --> G
+
+    G["Step 5: Sources — FRED, IMF, World Bank, UNData"] --> G1{Source Preference?}
+    G1 -->|Auto| G2[System Picks Best]
+    G1 -->|Locked| G3[User Pins Sources]
+    G2 --> H
+    G3 --> H
+
+    H["Step 6: Output Type"] --> H1{Subscribe or One-off?}
+    H1 -->|Subscribe| H2[Set Cadence + Alerts]
+    H2 --> I
+    H1 -->|One-off Export| I
+
+    I["Step 7: Review & Generate"] --> J[Click Generate]
+    J --> K{Output Type?}
+    K -->|Subscribe| L([Subscription Detail])
+    K -->|One-off| M([Run Detail])
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style L fill:#e8f5e9,stroke:#2e7d32
+    style M fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 7 -->
+<div class="diagram-section" id="flow7">
+  <h2>7. Subscription (Tracked Dashboard) Lifecycle</h2>
+  <p class="desc">Ongoing lifecycle of a tracked subscription including auto-refresh, status transitions, and user actions.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Subscription Created]) --> B["Status: Fresh"]
+    B --> C{Auto-Refresh Enabled?}
+
+    C -->|Yes| D[Scheduler Runs at Cadence]
+    C -->|No| E[Manual Check Now Only]
+
+    D --> F["Status: Updating"]
+    E --> F
+
+    F --> G{New Data Found?}
+    G -->|NEW_DATA| H[Ingest New Data Points]
+    G -->|REVISION| I[Apply Data Revision]
+    G -->|No Change| J["Status: Fresh — No Change"]
+
+    H --> K[Update Provenance Records]
+    I --> K
+    K --> L[Log Update Entry]
+    L --> M["Status: Fresh"]
+    M --> N[Update Timestamps]
+    J --> N
+
+    N --> P{User Actions}
+    P --> P1[View Dashboard Charts]
+    P --> P2[Toggle Event Markers]
+    P --> P3[Review Update Log]
+    P --> P4[Check Data Provenance]
+    P --> P5[Give Feedback]
+    P --> P6[Pause Auto-Refresh]
+    P --> P7[Trigger Manual Check]
+
+    P6 --> Q["auto_refresh = false"]
+    Q --> R["Status: Stale"]
+    P7 --> F
+    P5 --> S([Open Feedback Drawer])
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style S fill:#fff3e0,stroke:#e65100
+    style R fill:#ffebee,stroke:#c62828
+  </pre>
+</div>
+
+<!-- 8 -->
+<div class="diagram-section" id="flow8">
+  <h2>8. One-off Export (Run) Flow</h2>
+  <p class="desc">Data generation, download options, and post-export feedback collection.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Run Created from Wizard]) --> B["Status: Processing"]
+    B --> C[Fetch Data from Sources]
+    C --> D[Build Provenance Records]
+    D --> E[Generate Chart Data]
+    E --> F["Status: Completed"]
+
+    F --> G([Run Detail Page])
+    G --> H[View Time Series Charts]
+    G --> I[Review Provenance Table]
+    G --> J[View Event Impact Summary]
+
+    G --> K[Download Options]
+    K --> K1[Download CSV]
+    K --> K2[Download JSON]
+    K --> K3[Download Excel]
+
+    K1 --> L[Export Feedback Card Appears]
+    K2 --> L
+    K3 --> L
+
+    L --> M{Report Data Issue?}
+    M -->|Yes| N[Opens Drawer — Data Issues Tab]
+    N --> O[Submit Issue Report]
+    M -->|No| P([Done])
+
+    G --> Q[Give Feedback Button]
+    Q --> R[Opens Drawer — Overall Tab]
+    R --> S[Submit Feedback]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style G fill:#e8f5e9,stroke:#2e7d32
+    style P fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 9 -->
+<div class="diagram-section" id="flow9">
+  <h2>9. Event Intelligence Flow</h2>
+  <p class="desc">Event monitoring, agent tracking, evidence review, and chart integration.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Event Intelligence]) --> B{Choose View}
+    B --> C["Event Feed — Live Timeline"]
+    B --> D["Event Library — Searchable DB"]
+    B --> E["Agent Monitor — AI Status"]
+    B --> F["Evidence Vault — Source Docs"]
+
+    C --> G[Filter by Type / Severity / Region]
+    D --> G
+    G --> H[Select Event]
+    H --> I([Event Detail Page])
+
+    I --> I1[Event Summary & Metadata]
+    I1 --> I2[Severity Rating & Tags]
+    I2 --> I3[Linked Indicators + Confidence]
+    I3 --> I4["Predicted Impacts Table"]
+    I4 --> I5["Direction: Up / Down / Neutral"]
+    I5 --> I6["Magnitude: Low / Med / High"]
+
+    E --> E1["Agent State: IDLE / RUNNING / ERROR"]
+    E1 --> E2[Processing Stats]
+    E2 --> E3[Agent Activity Logs]
+
+    F --> F1["Filter by Source Type"]
+    F1 --> F2["NSO / UN / Central Bank / News / Disaster DB"]
+    F2 --> F3[Document Details]
+    F3 --> F4[See Linked Events]
+    F3 --> F5[Extracted Entities]
+
+    I --> J[Event Markers on Charts]
+    J --> J1[Toggle Markers On/Off]
+    J1 --> J2[Click to View Event Detail]
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style I fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 10 -->
+<div class="diagram-section" id="flow10">
+  <h2>10. Feedback Submission Flow</h2>
+  <p class="desc">All feedback entry points and the 4-tab feedback drawer with form fields per tab.</p>
+  <pre class="mermaid">
+flowchart TD
+    A{Feedback Entry Point} --> A1["Subscription Detail — Give Feedback Button"]
+    A --> A2["Run Detail — Give Feedback Button"]
+    A --> A3["Run Detail — Post-Download Card"]
+    A --> A4["My Products — Feedback Icon"]
+
+    A1 --> B[Drawer Opens — Overall Tab]
+    A2 --> B
+    A4 --> B
+    A3 --> C[Drawer Opens — Data Issues Tab]
+
+    B --> D{Select Tab}
+    D --> E["Overall Rating"]
+    D --> F["Data Issues"]
+    D --> G["Dashboard / UX"]
+    D --> H["Event Summary"]
+    C --> F
+
+    E --> E1["1-5 Star Rating"]
+    E1 --> E2["Tags: Accurate, Timely, Clear, Comprehensive, Novel, Actionable"]
+    E2 --> E3[Write Comment]
+    E3 --> SUB[Submit Feedback]
+
+    F --> F1[Select Indicator]
+    F1 --> F2["Issue Type: Wrong mapping / Wrong source / Missing coverage / Wrong units / Frequency mismatch"]
+    F2 --> F3["Severity: LOW / MED / HIGH"]
+    F3 --> F4[Expected Source & Code]
+    F4 --> F5[Notes]
+    F5 --> F6{"Add Another Issue?"}
+    F6 -->|Yes| F1
+    F6 -->|No| SUB
+
+    G --> G1["Rate Filters (1-5)"]
+    G1 --> G2["Rate Charts (1-5)"]
+    G2 --> G3["Rate Performance (1-5)"]
+    G3 --> G4["Rate Layout (1-5)"]
+    G4 --> G5[UX Comment]
+    G5 --> SUB
+
+    H --> H1["Helpful? Yes / No"]
+    H1 --> H2["Confidence Rating (1-5)"]
+    H2 --> H3[Event Comment]
+    H3 --> SUB
+
+    SUB --> RES["Status: RECEIVED"]
+    RES --> TOAST[Toast Confirmation]
+    TOAST --> CLOSE([Drawer Closes])
+
+    style A fill:#fff3e0,stroke:#e65100
+    style CLOSE fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 11 -->
+<div class="diagram-section" id="flow11">
+  <h2>11. Admin Feedback Management Flow</h2>
+  <p class="desc">Admin inbox with filters, detail drawer, status management, and notes.</p>
+  <pre class="mermaid">
+flowchart TD
+    A([Admin Opens Feedback Inbox]) --> B["View Summary Cards: Total | Received | In Review | Resolved"]
+
+    B --> C[Filter Feedback]
+    C --> C1[By Type: Overall / Data Issue / UX / Event / Summary]
+    C --> C2[By Status: Received / In Review / Resolved]
+    C --> C3[By Product]
+
+    C1 --> D[Filtered Results Table]
+    C2 --> D
+    C3 --> D
+
+    D --> E[Select Feedback Entry]
+    E --> F([Detail Drawer Opens])
+
+    F --> G[User Info & Timestamp]
+    G --> G1[Product & Run Info]
+    G1 --> G2[Feedback Content]
+
+    G2 --> H{Feedback Type?}
+    H -->|Overall| H1[Rating, Tags, Comment]
+    H -->|Data Issue| H2[Issue Rows: Indicator, Type, Severity]
+    H -->|UX| H3[Component Ratings]
+    H -->|Event| H4[Helpful Flag & Confidence]
+
+    F --> I["Update Status"]
+    I --> I1["Set: Received"]
+    I --> I2["Set: In Review"]
+    I --> I3["Set: Resolved"]
+
+    F --> J[Add Admin Note]
+    J --> K[Save Note]
+
+    I1 --> L([Table Refreshes])
+    I2 --> L
+    I3 --> L
+    K --> L
+
+    style A fill:#e3f2fd,stroke:#1565c0
+    style F fill:#e8f5e9,stroke:#2e7d32
+    style L fill:#e8f5e9,stroke:#2e7d32
+  </pre>
+</div>
+
+<!-- 12 -->
+<div class="diagram-section" id="flow12">
+  <h2>12. Navigation Sitemap</h2>
+  <p class="desc">Complete page-to-page navigation structure of the application.</p>
+  <pre class="mermaid">
+flowchart LR
+    subgraph Public["Public Pages"]
+        LP([Landing Page])
+        LG[Login]
+        RG[Register]
+    end
+
+    subgraph Auth["Auth Flow"]
+        KYC[KYC Wizard]
+    end
+
+    subgraph Main["Main App — Sidebar"]
+        OV([Dashboard])
+        DB[Dashboards Hub]
+        MP[My Products]
+        CT[Catalog]
+        TS[Tracked Dashboards]
+        EI[Event Intelligence]
+        NP[New Data Product]
+        AC[AI Chat]
+        HI[History]
+        DR[Data Requests]
+        FB[Feedback]
+        ST[Settings]
+    end
+
+    subgraph Events["Event Intelligence"]
+        EF[Event Feed]
+        EL[Event Library]
+        AM[Agent Monitor]
+        EV[Evidence Vault]
+        ED[Event Detail]
+    end
+
+    subgraph Creation["Product Creation"]
+        NW[New Product Entry]
+        TP[Template Picker]
+        CB[Custom Builder]
+    end
+
+    subgraph Details["Detail Views"]
+        PD[Product Detail]
+        SD[Subscription Detail]
+        RD[Run Detail]
+    end
+
+    subgraph AdminSection["Admin Only"]
+        AFI[Feedback Inbox]
+    end
+
+    LP --> LG
+    LP --> RG
+    RG --> KYC
+    LG --> OV
+    KYC --> OV
+
+    OV --> DB
+    OV --> MP
+    OV --> CT
+    OV --> TS
+    OV --> EI
+    OV --> NP
+    OV --> AC
+    OV --> HI
+    OV --> DR
+    OV --> FB
+    OV --> ST
+
+    EI --> EF
+    EI --> EL
+    EI --> AM
+    EI --> EV
+    EF --> ED
+    EL --> ED
+
+    NP --> NW
+    NW --> TP
+    NW --> CB
+
+    TP --> SD
+    TP --> RD
+    CB --> SD
+    CB --> RD
+
+    MP --> PD
+    TS --> SD
+    HI --> RD
+
+    OV --> AFI
+  </pre>
+</div>
+
+<div class="legend">
+  <h2>Diagram Legend</h2>
+  <table>
+    <tr><th>Shape</th><th>Meaning</th></tr>
+    <tr><td>Rounded rectangle (stadium)</td><td>Start / End / Key destination page</td></tr>
+    <tr><td>Rectangle</td><td>Action step or page</td></tr>
+    <tr><td>Diamond</td><td>Decision point</td></tr>
+    <tr><td>Blue fill</td><td>Entry point / Starting state</td></tr>
+    <tr><td>Green fill</td><td>Success / Completion state</td></tr>
+    <tr><td>Red fill</td><td>Error / Blocked state</td></tr>
+    <tr><td>Orange fill</td><td>Pending / Action required</td></tr>
+    <tr><td>Grouped box</td><td>Feature area or page group</td></tr>
+    <tr><td>Arrow</td><td>Flow direction / navigation path</td></tr>
+  </table>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#e3f2fd',
+      primaryTextColor: '#1a1a2e',
+      primaryBorderColor: '#1565c0',
+      lineColor: '#5c6bc0',
+      secondaryColor: '#f3e5f5',
+      tertiaryColor: '#fff3e0',
+      fontFamily: 'Segoe UI, system-ui, sans-serif',
+      fontSize: '14px'
+    },
+    flowchart: {
+      htmlLabels: true,
+      curve: 'basis',
+      rankSpacing: 60,
+      nodeSpacing: 40,
+      padding: 15
+    }
+  });
+</script>
+
+</body>
+</html>
