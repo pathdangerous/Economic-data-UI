@@ -18,3 +18,9 @@ id = "YBOXGXHYs4WYQZ07svc4T"
 uri = "file://docs/activity-and-flow-diagrams.md"
 type = "text"
 title = "Activity & Flow Diagrams"
+
+[[outputs]]
+id = "tqq4fY7PHhWbTLoQY5bvz"
+uri = "file://macro-platform-local.tar.gz"
+type = "unspecified"
+title = "Macro Platform — Local-Ready Archive"
