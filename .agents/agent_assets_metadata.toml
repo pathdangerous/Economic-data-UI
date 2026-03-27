@@ -24,3 +24,9 @@ id = "tqq4fY7PHhWbTLoQY5bvz"
 uri = "file://macro-platform-local.tar.gz"
 type = "unspecified"
 title = "Macro Platform — Verified Local Archive"
+
+[[outputs]]
+id = "cbTxp_l8mGMcHIz-Yhvvc"
+uri = "file://docs/api-documentation.md"
+type = "text"
+title = "REST API Documentation"
