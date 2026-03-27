@@ -43,7 +43,8 @@ Create a new user account.
   "name": "Eleanor Sterling",
   "email": "eleanor@sterlingmacro.co",
   "password": "SecureP@ss123",
-  "org": "Sterling Macro Strategies"
+  "org": "Sterling Macro Strategies",
+  "primaryRole": "analyst"
 }
 ```
 
@@ -52,6 +53,15 @@ Create a new user account.
 - `email` — Required, valid email format, must be unique
 - `password` — Required, minimum 8 characters, must contain uppercase, lowercase, number, and special character
 - `org` — Required, 2–200 characters
+- `primaryRole` — Required, one of: `viewer`, `analyst`, `admin`
+
+**Primary Role Descriptions:**
+
+| Role | Description |
+|---|---|
+| `viewer` | Read-only access — can view dashboards and export data |
+| `analyst` | Full access — can create products, manage subscriptions, and submit feedback |
+| `admin` | All analyst permissions plus admin feedback inbox and user management |
 
 **Response — 201 Created:**
 ```json
