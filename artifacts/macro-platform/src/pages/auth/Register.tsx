@@ -78,16 +78,25 @@ export default function Register() {
                 <div className="space-y-2">
                   <Label>Full Name</Label>
                   <Input {...form.register("name")} className="h-11 rounded-xl bg-slate-50" />
+                  {form.formState.errors.name && (
+                    <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Work Email</Label>
                   <Input {...form.register("email")} className="h-11 rounded-xl bg-slate-50" />
+                  {form.formState.errors.email && (
+                    <p className="text-sm text-red-500">{form.formState.errors.email.message}</p>
+                  )}
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label>Organization</Label>
                 <Input {...form.register("org")} placeholder="Fund, Bank, or Institution name" className="h-11 rounded-xl bg-slate-50" />
+                {form.formState.errors.org && (
+                  <p className="text-sm text-red-500">{form.formState.errors.org.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -103,6 +112,9 @@ export default function Register() {
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
+                {form.formState.errors.role && (
+                  <p className="text-sm text-red-500">{form.formState.errors.role.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
