@@ -69,7 +69,7 @@ export default function Login() {
                   id="email" 
                   placeholder="name@company.com" 
                   {...form.register("email")} 
-                  className="h-11 rounded-xl bg-slate-50 border-slate-200 rounded-tl-[5px] rounded-tr-[5px] rounded-br-[5px] rounded-bl-[5px]"
+                  className="h-11 rounded-xl bg-slate-50 border-slate-200 rounded-tl-[8px] rounded-tr-[8px] rounded-br-[8px] rounded-bl-[8px]"
                 />
                 {form.formState.errors.email && (
                   <p className="text-sm text-red-500">{form.formState.errors.email.message}</p>
