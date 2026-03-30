@@ -1,26 +1,38 @@
 modules = ["nodejs-24"]
 
-[[artifacts]]
-id = "artifacts/api-server"
+  [deployment]
+  router = "application"
+  deploymentTarget = "autoscale"
 
-[[artifacts]]
-id = "artifacts/mockup-sandbox"
+  [workflows]
+  runButton = "Project"
 
-[deployment]
-router = "application"
-deploymentTarget = "autoscale"
+  [[workflows.workflow]]
+  name = "Project"
+  mode = "parallel"
+  author = "agent"
 
-[deployment.postBuild]
-args = ["pnpm", "store", "prune"]
-env = { "CI" = "true" }
+  [[workflows.workflow.tasks]]
+  task = "workflow.run"
+  args = "Start application"
 
-[workflows]
-runButton = "Project"
+  [[workflows.workflow]]
+  name = "Start application"
+  author = "agent"
 
-[agent]
-stack = "PNPM_WORKSPACE"
-expertMode = true
+  [[workflows.workflow.tasks]]
+  task = "shell.exec"
+  args = "npm run dev"
+  waitForPort = 5173
 
-[postMerge]
-path = "scripts/post-merge.sh"
-timeoutMs = 20000
+  [workflows.workflow.metadata]
+  outputType = "webview"
+
+  [agent]
+  stack = "NODEJS"
+  expertMode = true
+
+  [postMerge]
+  path = "post-merge.sh"
+  timeoutMs = 30000
+  
