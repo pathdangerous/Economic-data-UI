@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const regSchema = z.object({
   name: z.string().min(2, "Name required"),
-  email: z.string().email("Invalid email"),
+  email: z.string().min(1, "Email id required").email("Invalid email"),
   password: z.string().min(8, "Password must be 8+ chars"),
   confirmPassword: z.string().min(1, "Please confirm your password"),
   org: z.string().min(2, "Organization required"),
