@@ -17,8 +17,12 @@ const regSchema = z.object({
   name: z.string().min(2, "Name required"),
   email: z.string().email("Invalid email"),
   password: z.string().min(8, "Password must be 8+ chars"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
   org: z.string().min(2, "Organization required"),
   role: z.string().min(1, "Role required"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
 type RegForm = z.infer<typeof regSchema>;
@@ -101,9 +105,20 @@ export default function Register() {
                 </Select>
               </div>
 
-              <div className="space-y-2 pb-2">
+              <div className="space-y-2">
                 <Label>Password</Label>
                 <Input type="password" {...form.register("password")} className="h-11 rounded-xl bg-slate-50" />
+                {form.formState.errors.password && (
+                  <p className="text-sm text-red-500">{form.formState.errors.password.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2 pb-2">
+                <Label>Confirm Password</Label>
+                <Input type="password" {...form.register("confirmPassword")} placeholder="Re-enter your password" className="h-11 rounded-xl bg-slate-50" />
+                {form.formState.errors.confirmPassword && (
+                  <p className="text-sm text-red-500">{form.formState.errors.confirmPassword.message}</p>
+                )}
               </div>
 
               <Button 
