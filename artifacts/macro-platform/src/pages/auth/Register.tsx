@@ -76,14 +76,14 @@ export default function Register() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Full Name</Label>
+                  <Label>Full Name <span className="text-red-500">*</span></Label>
                   <Input {...form.register("name")} className="h-11 rounded-xl bg-slate-50" />
                   {form.formState.errors.name && (
                     <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label>Work Email</Label>
+                  <Label>Work Email <span className="text-red-500">*</span></Label>
                   <Input {...form.register("email")} className="h-11 rounded-xl bg-slate-50" />
                   {form.formState.errors.email && (
                     <p className="text-sm text-red-500">{form.formState.errors.email.message}</p>
@@ -92,7 +92,7 @@ export default function Register() {
               </div>
 
               <div className="space-y-2">
-                <Label>Organization</Label>
+                <Label>Organization <span className="text-red-500">*</span></Label>
                 <Input {...form.register("org")} placeholder="Fund, Bank, or Institution name" className="h-11 rounded-xl bg-slate-50" />
                 {form.formState.errors.org && (
                   <p className="text-sm text-red-500">{form.formState.errors.org.message}</p>
@@ -100,7 +100,7 @@ export default function Register() {
               </div>
 
               <div className="space-y-2">
-                <Label>Primary Role</Label>
+                <Label>Primary Role <span className="text-red-500">*</span></Label>
                 <Select onValueChange={(v) => form.setValue("role", v)}>
                   <SelectTrigger className="h-11 rounded-xl bg-slate-50">
                     <SelectValue placeholder="Select your role" />
@@ -118,7 +118,7 @@ export default function Register() {
               </div>
 
               <div className="space-y-2">
-                <Label>Password</Label>
+                <Label>Password <span className="text-red-500">*</span></Label>
                 <Input type="password" {...form.register("password")} className="h-11 rounded-xl bg-slate-50" />
                 {form.formState.errors.password && (
                   <p className="text-sm text-red-500">{form.formState.errors.password.message}</p>
@@ -126,7 +126,7 @@ export default function Register() {
               </div>
 
               <div className="space-y-2 pb-2">
-                <Label>Confirm Password</Label>
+                <Label>Confirm Password <span className="text-red-500">*</span></Label>
                 <Input type="password" {...form.register("confirmPassword")} placeholder="Re-enter your password" className="h-11 rounded-xl bg-slate-50" />
                 {form.formState.errors.confirmPassword && (
                   <p className="text-sm text-red-500">{form.formState.errors.confirmPassword.message}</p>
