@@ -43,9 +43,10 @@ export default function Register() {
     try {
       // Simulate registration
       await new Promise(r => setTimeout(r, 1000));
-      await login(); // Auto login after register
-      toast({ title: "Account created", description: "Please complete your KYC profile." });
-      setLocation("/auth/kyc"); // Redirect to KYC wizard
+      toast({ title: "Registration Submitted", description: "Your registration is submitted and pending approval." });
+      await new Promise(r => setTimeout(r, 1500));
+      await login();
+      setLocation("/auth/kyc");
     } catch (e) {
       toast({ title: "Error", description: "Failed to create account", variant: "destructive" });
     } finally {
